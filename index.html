@@ -1145,6 +1145,7 @@
             font-weight: bold;
             white-space: nowrap;
         }
+        .change-two-line { display: inline-block; line-height: 1.15; white-space: normal; font-size: 0.82em; }
 
         td.matches-col, th.matches-col { white-space: nowrap; }
         td.peak-col, th.peak-col { white-space: nowrap; }
@@ -6158,7 +6159,7 @@ if (tableEl) {
                             const currentWeek = weekSelect ? weekSelect.value : 'current';
                             const isTagTriosDivision = division === 'menstag' || division === 'womenstag' || division === 'trios';
                             const factionDroppedName = isTagTriosDivision && !isNameChange ? getFactionDisplayName(actualName, ratingsData?.currentWeek, true) : cleanDisplayName;
-                            const inactiveSuffix = cleanDisplayName.replace(actualName, '').trim();
+                            const inactiveSuffix = isNameChange ? '' : cleanDisplayName.replace(actualName, '').trim();
                             const finalDroppedName = stripTrioSuffix(inactiveSuffix ? `${factionDroppedName} ${inactiveSuffix}` : factionDroppedName);
                             const wrestlerLink = `<a href="wrestler-stats.html?wrestler=${createSlug(actualName)}&returnWeek=${encodeURIComponent(currentWeek)}&returnDivision=${division}" class="wrestler-link">${finalDroppedName}</a>`;
                             
@@ -7358,10 +7359,13 @@ function renderStatistics(division) {
                 if (currentWeekName && currentWeekName.includes("Jun '19")) {
                     return 'NEW';
                 }
-                return 'RE-ENTRY';
+                return '<span class="change-two-line">RE-<br>ENTRY</span>';
             }
             
-            if (changeStr === '—' || changeStr === '-' || changeStr === '' || changeStr === 'NEW' || changeStr === 'NAME CHANGE') {
+            // Two words on two lines so it fits the narrow Change column
+            if (changeStr === 'NAME CHANGE') return '<span class="change-two-line">NAME<br>CHANGE</span>';
+
+            if (changeStr === '—' || changeStr === '-' || changeStr === '' || changeStr === 'NEW') {
                 return changeStr;
             }
             
