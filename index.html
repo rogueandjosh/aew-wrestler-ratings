@@ -2338,8 +2338,7 @@
         .otd-nav-btn:active{transform:scale(0.97);}
         .otd-nav-btn:focus-visible{outline:2px solid #ffd700;outline-offset:2px;}
         .otd-nav-btn svg{flex:none;}
-        .otd-nav-prev{justify-self:start;color:#d8d2bf;border-color:rgba(255,215,0,0.22);}
-        .otd-nav-prev:hover{color:#ffd700;}
+        .otd-nav-prev{justify-self:start;background:rgba(255,215,0,0.1);}
         .otd-nav-next{justify-self:end;background:rgba(255,215,0,0.1);}
         .otd-nav-btn[hidden]{display:inline-flex;visibility:hidden;pointer-events:none;}
         .otd-nav-mid{display:flex;align-items:center;gap:9px;}
@@ -2358,9 +2357,9 @@
             .otd-nav-btn{font-size:0.74em;padding:6px 11px;gap:5px;}
             .otd-nav-mid{gap:6px;}
             .otd-nav-count{font-size:0.66em;}
+            .otd-nav-long{display:none;}   /* phones: "Another ›" */
         }
         @media (max-width:360px){
-            .otd-nav-long{display:none;}
             .otd-nav-count{display:none;}
         }
         .otd-teaser-divider{
