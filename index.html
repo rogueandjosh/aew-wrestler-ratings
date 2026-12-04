@@ -2319,6 +2319,50 @@
         .otd-teaser.expanded .otd-teaser-expandable{
             max-height:900px;opacity:1;margin-top:18px;
         }
+
+        /* More matches strip: ‹ Previous · ● ○ ○ · Another match ›  (up to 3 matches a day).
+           Shown in the normal and opened card, never in the slim "hidden for today" bar. */
+        .otd-nav{
+            display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+            margin-top:14px;padding-top:11px;border-top:1px solid rgba(255,215,0,0.15);
+        }
+        .otd-teaser.minimised .otd-nav{display:none !important;}
+        .otd-nav-btn{
+            display:inline-flex;align-items:center;gap:7px;
+            font:inherit;font-size:0.82em;font-weight:600;letter-spacing:0.3px;line-height:1;
+            color:#ffd700;background:transparent;border:1px solid rgba(255,215,0,0.4);
+            border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;
+            transition:background .2s ease,border-color .2s ease,transform .15s ease;
+        }
+        .otd-nav-btn:hover{background:rgba(255,215,0,0.12);border-color:#ffd700;}
+        .otd-nav-btn:active{transform:scale(0.97);}
+        .otd-nav-btn:focus-visible{outline:2px solid #ffd700;outline-offset:2px;}
+        .otd-nav-btn svg{flex:none;}
+        .otd-nav-prev{justify-self:start;color:#d8d2bf;border-color:rgba(255,215,0,0.22);}
+        .otd-nav-prev:hover{color:#ffd700;}
+        .otd-nav-next{justify-self:end;background:rgba(255,215,0,0.1);}
+        .otd-nav-btn[hidden]{display:inline-flex;visibility:hidden;pointer-events:none;}
+        .otd-nav-mid{display:flex;align-items:center;gap:9px;}
+        .otd-nav-dots{display:flex;align-items:center;gap:5px;}
+        .otd-nav-dot{
+            width:7px;height:7px;border-radius:999px;background:rgba(255,215,0,0.25);
+            transition:width .25s ease,background .25s ease;
+        }
+        .otd-nav-dot.active{width:18px;background:#ffd700;box-shadow:0 0 8px rgba(255,215,0,0.35);}
+        .otd-nav-count{color:#a8a394;font-size:0.74em;letter-spacing:0.4px;white-space:nowrap;}
+        @keyframes otdSwapIn{from{opacity:0;}to{opacity:1;}}
+        .otd-swap .otd-teaser-head,
+        .otd-swap .otd-teaser-expandable > *{animation:otdSwapIn .35s ease;}
+        @media (max-width:480px){
+            .otd-nav{gap:6px;margin-top:12px;padding-top:9px;}
+            .otd-nav-btn{font-size:0.74em;padding:6px 11px;gap:5px;}
+            .otd-nav-mid{gap:6px;}
+            .otd-nav-count{font-size:0.66em;}
+        }
+        @media (max-width:360px){
+            .otd-nav-long{display:none;}
+            .otd-nav-count{display:none;}
+        }
         .otd-teaser-divider{
             height:1px;background:rgba(255,215,0,0.2);margin-bottom:18px;
         }
@@ -3963,12 +4007,91 @@
             const picked = pickOnThisDayContent(otdData, fullDateSeed, mmdd, today.getFullYear(), picksData);
             if (!picked || !picked.details) { container.style.display = 'none'; return; }
 
+            otdState.matches = [picked, ...pickOtdExtras(otdData, picked, fullDateSeed)];
+            otdState.index = 0;
+            otdState.dateLabel = formatOrdinalDate(today);
+            renderOtdMatch(false);
+
+            if (isOtdHiddenToday()) {
+                container.classList.add('minimised');
+                updateTeaserButtons(container);
+            }
+            container.classList.remove('otd-placeholder');
+            container.style.display = 'block';
+        }
+
+        // ---- More matches (up to 3 a day) ----
+        // Match 1 is the day's pick above. Matches 2 and 3 come from the rest of the date's
+        // displayable headlines, chosen with the same rating weighting (rating^8 — strongest
+        // matches far more likely, with some randomness). Seeded by the date, so everyone sees
+        // the same three matches all day and a refresh doesn't change them.
+        const OTD_MAX_MATCHES = 3;
+        const otdState = { matches: [], index: 0, dateLabel: '' };
+
+        function pickOtdExtras(otdData, picked, seedStr) {
+            let pool = (otdData.headlines || []).filter(h =>
+                h && h.details && h.matchId != null &&
+                String(h.matchId) !== String(picked.matchId) &&
+                !getCompetitorDoubt(h.details));
+            const rand = seededRandomFromDate(`${seedStr}|more`);
+            const extras = [];
+            while (pool.length && extras.length < OTD_MAX_MATCHES - 1) {
+                const total = pool.reduce((sum, h) => sum + otdWeight(h), 0);
+                let x = rand() * total;
+                let idx = pool.length - 1;
+                for (let i = 0; i < pool.length; i++) { x -= otdWeight(pool[i]); if (x <= 0) { idx = i; break; } }
+                extras.push(pool[idx]);
+                pool = pool.filter((_, i) => i !== idx);
+            }
+            return extras;
+        }
+
+        function otdStep(delta) {
+            const next = otdState.index + delta;
+            if (next < 0 || next >= otdState.matches.length) return;
+            otdState.index = next;
+            renderOtdMatch(true);
+            const btn = document.querySelector(delta > 0 ? '#teaserCard .otd-nav-next' : '#teaserCard .otd-nav-prev');
+            const fallback = document.querySelector('#teaserCard .otd-nav-btn:not([hidden])');
+            (btn && !btn.hidden ? btn : fallback)?.focus({ preventScroll: true });
+        }
+
+        function buildOtdNav() {
+            const n = otdState.matches.length;
+            if (n < 2) return '';
+            const i = otdState.index;
+            const dots = otdState.matches.map((_, k) => `<span class="otd-nav-dot${k === i ? ' active' : ''}"></span>`).join('');
+            return `
+                <div class="otd-nav" role="group" aria-label="More matches from this date">
+                    <button type="button" class="otd-nav-btn otd-nav-prev" onclick="otdStep(-1)" aria-label="Previous match"${i === 0 ? ' hidden' : ''}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                        <span>Previous</span>
+                    </button>
+                    <div class="otd-nav-mid" aria-live="polite" aria-label="Match ${i + 1} of ${n}">
+                        <div class="otd-nav-dots">${dots}</div>
+                        <span class="otd-nav-count">${i + 1} of ${n}</span>
+                    </div>
+                    <button type="button" class="otd-nav-btn otd-nav-next" onclick="otdStep(1)" aria-label="Show another match from this date"${i === n - 1 ? ' hidden' : ''}>
+                        <span>Another<span class="otd-nav-long"> match</span></span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                    </button>
+                </div>`;
+        }
+
+        // Draws the current match into the card. The card's own classes (expanded / minimised)
+        // are untouched, so an opened card stays open showing the new match's details.
+        function renderOtdMatch(animate) {
+            const container = document.getElementById('teaserCard');
+            const picked = otdState.matches[otdState.index];
+            if (!container || !picked) return;
+
             const details = picked.details;
             const badges = buildShowBadgesFromDetails(details);
             const photoRow = buildPhotoRowFromDetails(details);
             const table = buildMatchTable(details);
-            const dateLabel = formatOrdinalDate(today);
+            const dateLabel = otdState.dateLabel;
             const matchYear = /^\d{4}/.test(details.date || '') ? details.date.slice(0, 4) : '';
+            const expanded = container.classList.contains('expanded');
 
             container.innerHTML = `
                 <div class="otd-teaser-head">
@@ -3984,7 +4107,7 @@
                     ${photoRow}
                     <div class="otd-teaser-head-right">
                         <div class="otd-head-badges">${buildTitleBadge(details)}${buildComparePill(details)}</div>
-                        <div class="otd-expand-btn" role="button" tabindex="0" title="Show more" aria-label="Show match details" aria-expanded="false"
+                        <div class="otd-expand-btn" role="button" tabindex="0" title="${expanded ? 'Show less' : 'Show more'}" aria-label="Show match details" aria-expanded="${expanded}"
                              onclick="toggleTeaser()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTeaser();}">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>
                         </div>
@@ -3997,13 +4120,13 @@
                 <div class="otd-teaser-expandable">
                     ${table}
                 </div>
+                ${buildOtdNav()}
             `;
-            if (isOtdHiddenToday()) {
-                container.classList.add('minimised');
-                updateTeaserButtons(container);
+            if (animate) {
+                container.classList.remove('otd-swap');
+                void container.offsetWidth;   // restart the fade
+                container.classList.add('otd-swap');
             }
-            container.classList.remove('otd-placeholder');
-            container.style.display = 'block';
         }
 
         // Create URL slug from wrestler name
