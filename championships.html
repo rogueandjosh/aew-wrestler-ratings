@@ -3061,6 +3061,31 @@
             return clean;
         }
 
+        // Tidy Wikipedia's reign lists so every title follows the same rules:
+        //  • rows dated in the future, or with a placeholder champion (TBD / TBA), are dropped
+        //    — Wikipedia adds these for an upcoming title match
+        //  • rows with no real champion (N/A, Vacant, Vacated, Deactivated, Inactive…) become
+        //    vacancies; N/A / Deactivated / Inactive ones are marked as the title being inactive
+        const CHAMP_PLACEHOLDER = /^(tbd|tba|to be (determined|announced))$/i;
+        const CHAMP_NOT_HELD = /^(n\/?a|none|vacant|vacated|deactivated|inactive|retired|abandoned)$/i;
+        const CHAMP_INACTIVE = /^(n\/?a|none|deactivated|inactive|retired|abandoned)$/i;
+        function cleanChampionHistory(history) {
+            const today = todayIso();
+            const out = {};
+            for (const [title, reigns] of Object.entries(history || {})) {
+                out[title] = (reigns || [])
+                    .filter(r => r && r.start && r.start <= today)
+                    .filter(r => r.vacant || !CHAMP_PLACEHOLDER.test(String(r.champion || r.wikiChampion || '').trim()))
+                    .map(r => {
+                        if (r.vacant) return r;
+                        const name = String(r.champion || r.wikiChampion || '').trim();
+                        if (!name || CHAMP_NOT_HELD.test(name)) return { start: r.start, vacant: true, ...(CHAMP_INACTIVE.test(name) ? { inactive: true } : {}) };
+                        return r;
+                    });
+            }
+            return out;
+        }
+
         async function loadCurrentChampions() {
             try {
                 const [champRes, teamRes, namesRes, factionsRes] = await Promise.all([
@@ -3078,11 +3103,7 @@
                     const data = await champRes.json();
                     currentChampions = data.champions || null;
                     championHistory = data.history || {};
-                    // Skip placeholder rows for an upcoming match (champion "TBD", dated in the future)
-                    const today = todayIso();
-                    for (const t of Object.keys(championHistory)) {
-                        championHistory[t] = championHistory[t].filter(r => r.start <= today && !/^(tbd|tba)$/i.test(String(r.champion || '').trim()));
-                    }
+                    championHistory = cleanChampionHistory(championHistory);
                     championWeekEnds = data.weekEnds || {};
                 }
                 if (teamRes.ok) teamMembersForChamps = (await teamRes.json()).teams || null;
@@ -3196,9 +3217,20 @@
             if (week.isCurrent && currentChampions && currentChampions[title]) {
                 const c = currentChampions[title];
                 let start = sinceToIso(c.since);
-                // Vacant with no date on the current-champions page: use the latest vacancy in the history
-                if (!c.champion && !start) {
-                    for (let i = reigns.length - 1; i >= 0; i--) if (reigns[i].vacant) { start = reigns[i].start; break; }
+                // No date on the current-champions page: take it from the history instead —
+                // vacant: the vacancy after the last champion (never an older one);
+                // champion: their latest reign in the history
+                if (!start && reigns.length) {
+                    const last = reigns[reigns.length - 1];
+                    if (!c.champion) {
+                        if (last.vacant) start = last.start;
+                    } else {
+                        for (let i = reigns.length - 1; i >= 0; i--) {
+                            const r = reigns[i];
+                            if (r.vacant) continue;
+                            if ((c.slug && r.slug === c.slug) || r.champion === c.champion) { start = r.start; break; }
+                        }
+                    }
                 }
                 holder = c.champion ? { champion: c.champion, slug: c.slug, members: c.members, start } : { vacant: true, start };
                 // Same reign in the history (latest entry with that start date), or — if the
@@ -3221,7 +3253,7 @@
                 : 'Who held this title at the end of the selected week, and how long they had held it by then. Pick another week above to see who held it then.';
             const labelHtml = text => `<div class="current-champion-label tt" data-tt="${labelTip}">${text}</div>`;
             if (holder.vacant) {
-                main = `<div class="current-champion-main"><div>${labelHtml(labelBase)}<div class="current-champion-name">Vacant</div>${holder.start ? `<div class="current-champion-since">Since ${fmtLong(holder.start)}</div>` : ''}</div></div>`;
+                main = `<div class="current-champion-main"><div>${labelHtml(labelBase)}<div class="current-champion-name">${holder.inactive ? 'Inactive' : 'Vacant'}</div>${holder.start ? `<div class="current-champion-since">Since ${fmtLong(holder.start)}</div>` : ''}</div></div>`;
             } else {
                 const photos = champPhotosHtml(holder.champion, holder.slug, isTeam, holder.members);
                 const holderShown = isTeam
@@ -3263,7 +3295,7 @@
                         const photos = champPhotosHtml(r.champion, r.slug, isTeam, r.members);
                         const shown = isTeam ? champFactionName(r.champion, champWeekLabelFromDate(r.start), photos.members) : r.champion;
                         const name = r.slug ? `<a href="wrestler-stats.html?wrestler=${r.slug}">${shown}</a>` : shown;
-                        const dates = `${fmtShort(r.start)} – ${r.end ? fmtShort(r.end) : '?'}`;
+                        const dates = `${fmtShort(r.start)} – ${r.end ? fmtShort(r.end) : (holder.vacant ? 'vacated' : '?')}`;
                         const days = r.end ? ` · ${fmtDays(daysBetween(r.start, r.end))}` : '';
                         return `<div class="previous-champion">
                             <div class="previous-champion-photos${photos.members.length >= 2 ? ' team' : ''}">${photos.html}</div>

@@ -621,6 +621,11 @@ export async function main() {
     const todayIso = new Date().toISOString().slice(0, 10);
     reigns = reigns.filter(r => r.start <= todayIso && !(!r.vacant && /^(tbd|tba|to be (determined|announced))$/i.test(String(r.wikiChampion || '').trim())));
     history[title] = reigns.map(r => {
+      // Rows with no real champion (N/A during a hiatus, Vacated, Deactivated…) are vacancies
+      const notHeld = String(r.wikiChampion || '').trim();
+      if (!r.vacant && /^(n\/?a|none|vacant|vacated|deactivated|inactive|retired|abandoned)$/i.test(notHeld)) {
+        return { start: r.start, vacant: true, ...(/^(n\/?a|none|deactivated|inactive|retired|abandoned)$/i.test(notHeld) ? { inactive: true } : {}) };
+      }
       if (r.vacant) return { start: r.start, vacant: true };
       // Close-name guesses only for AEW/ROH reigns from the site's era — other promotions'
       // champions must match exactly (or by team members), so nobody is mis-identified
