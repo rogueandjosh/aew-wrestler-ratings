@@ -4196,7 +4196,30 @@
                 } else {
                     expandedRows.add(rowKeys[index]);
                 }
-                renderChampionships();
+                // The re-render rebuilds the whole list, so keep what the visitor had set up
+                // (search text, open Dropped Out / Inactive lists) and hold the tapped row
+                // where it was on screen — otherwise the page jumps (worst on iPhone Safari,
+                // which has no scroll anchoring).
+                const rowBefore = document.getElementById(`champ-row-${index}`);
+                const topBefore = rowBefore ? rowBefore.getBoundingClientRect().top : null;
+                const searchTerm = document.getElementById('championship-search')?.value || '';
+                const openLists = ['droppedOutList', 'inactiveTitlesList'].filter(id => document.getElementById(id)?.classList.contains('visible'));
+                renderChampionships().then(() => {
+                    openLists.forEach(id => {
+                        const list = document.getElementById(id);
+                        if (!list || list.classList.contains('visible')) return;
+                        list.classList.add('visible');
+                        const btn = id === 'droppedOutList' ? document.querySelector('.dropped-out-toggle') : document.querySelector('.inactive-titles-toggle');
+                        if (btn) btn.textContent = id === 'droppedOutList' ? '▲ Hide Dropped Out' : '▲ Hide Inactive Titles';
+                    });
+                    const searchBox = document.getElementById('championship-search');
+                    if (searchBox && searchTerm) { searchBox.value = searchTerm; filterChampionships(); }
+                    const rowAfter = document.getElementById(`champ-row-${index}`);
+                    if (rowAfter && topBefore !== null) {
+                        const shift = rowAfter.getBoundingClientRect().top - topBefore;
+                        if (Math.abs(shift) > 1) window.scrollBy(0, shift);
+                    }
+                });
             }
         }
 
