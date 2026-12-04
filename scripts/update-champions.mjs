@@ -617,6 +617,9 @@ export async function main() {
     }
     if (reigns.length && !isListed) newlyFound.push(`${title} → "${usedPage}"`);
     if (!reigns.length) { console.warn(`⚠️ No reign history found for ${title}`); continue; }
+    // Drop placeholder rows Wikipedia adds for an upcoming match ("TBD", dated in the future)
+    const todayIso = new Date().toISOString().slice(0, 10);
+    reigns = reigns.filter(r => r.start <= todayIso && !(!r.vacant && /^(tbd|tba|to be (determined|announced))$/i.test(String(r.wikiChampion || '').trim())));
     history[title] = reigns.map(r => {
       if (r.vacant) return { start: r.start, vacant: true };
       // Close-name guesses only for AEW/ROH reigns from the site's era — other promotions'

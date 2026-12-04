@@ -3078,6 +3078,11 @@
                     const data = await champRes.json();
                     currentChampions = data.champions || null;
                     championHistory = data.history || {};
+                    // Skip placeholder rows for an upcoming match (champion "TBD", dated in the future)
+                    const today = todayIso();
+                    for (const t of Object.keys(championHistory)) {
+                        championHistory[t] = championHistory[t].filter(r => r.start <= today && !/^(tbd|tba)$/i.test(String(r.champion || '').trim()));
+                    }
                     championWeekEnds = data.weekEnds || {};
                 }
                 if (teamRes.ok) teamMembersForChamps = (await teamRes.json()).teams || null;
@@ -3122,6 +3127,7 @@
         const DAY_MS = 86400000;
         const isoToUtc = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
         const sinceToIso = since => {
+            if (!since) return null;   // new Date(null) would be 1 Jan 1970
             const d = new Date(since);
             return isNaN(d) ? null : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         };
@@ -3189,7 +3195,11 @@
             let holderIdx = -1;
             if (week.isCurrent && currentChampions && currentChampions[title]) {
                 const c = currentChampions[title];
-                const start = sinceToIso(c.since);
+                let start = sinceToIso(c.since);
+                // Vacant with no date on the current-champions page: use the latest vacancy in the history
+                if (!c.champion && !start) {
+                    for (let i = reigns.length - 1; i >= 0; i--) if (reigns[i].vacant) { start = reigns[i].start; break; }
+                }
                 holder = c.champion ? { champion: c.champion, slug: c.slug, members: c.members, start } : { vacant: true, start };
                 // Same reign in the history (latest entry with that start date), or — if the
                 // history hasn't caught up yet — treat it as coming after everything listed
