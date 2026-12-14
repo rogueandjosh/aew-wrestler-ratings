@@ -3667,12 +3667,16 @@
             const possessive = name => /s$/i.test(name) ? `${name}'` : `${name}'s`;
             const listOr = (list, single) => (Array.isArray(list) && list.length ? list : (single ? [single] : []));
 
+            // Streak (ChampionshipMatches J) = defense number: first defense = 1. A title
+            // change row still counts for the old reign (its losing match), so the old
+            // champion's successful defenses = streak - 1.
             if (details.titleChanged === true) {
-                notes.push(typeof details.streak === 'number'
-                    ? `Title change — ending a ${details.streak}-defense reign`
+                const pastDefenses = typeof details.streak === 'number' ? details.streak - 1 : 0;
+                notes.push(pastDefenses > 0
+                    ? `Title change — ending a ${pastDefenses}-defense reign`
                     : 'Title change');
             } else if (typeof details.streak === 'number' && details.streak > 0) {
-                notes.push(`${ordinalNumber(details.streak + 1)} successful title defense`);
+                notes.push(`${ordinalNumber(details.streak)} successful title defense`);
             }
 
             // The title's own milestone, e.g. "40th AEW World Heavyweight Title match"
