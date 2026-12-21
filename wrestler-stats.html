@@ -51,7 +51,7 @@
 </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wrestler Stats - Elite Wrestler Ratings</title>
+    <title>AEW Wrestler Stats &amp; Match Ratings | Elite Wrestler Ratings</title>
     <meta name="description" content="Full Elite Wrestler Ratings history for every AEW wrestler and team — rating chart, match-by-match results, peaks, title reigns and Best Match appearances.">
     <script src="best-match-shared.js?v=2" defer></script>
     <!-- Bump ?v= whenever match-filters.js changes, so browsers/Cloudflare fetch the new copy -->
@@ -1921,6 +1921,11 @@ if (!foundInCurrentRankings && !foundInDroppedOut) {
             let headerWeekLabel = weekLabel;
             const factionHeader = isTagOrTrios ? getFactionDisplayName(wrestlerData.name, headerWeekLabel, true) : null;
             document.getElementById('wrestlerName').textContent = stripTrioSuffix(factionHeader || wrestlerData.name);
+            // Give each wrestler/team page its own title and description in Google
+            const seoName = stripTrioSuffix(factionHeader || wrestlerData.name);
+            document.title = `${seoName} AEW Match Ratings & Stats | Elite Wrestler Ratings`;
+            const metaDesc = document.querySelector('meta[name="description"]');
+            if (metaDesc) metaDesc.setAttribute('content', `${seoName}'s AEW rating history: match-by-match ratings, rating chart, peaks, title reigns and Best Match appearances, based on Cagematch.net match quality.`);
             const isTeamDiv = wrestlerData.division && (wrestlerData.division.includes('Tag') || wrestlerData.division === 'Trios' || wrestlerData.division === 'trios');
             document.getElementById('pageTitle').textContent = isTeamDiv ? 'Individual Team Statistics' : 'Individual Wrestler Statistics';
             document.getElementById('divisionBadge').textContent = wrestlerData.division;
@@ -3904,7 +3909,7 @@ statusBadge.className = isCurrentlyActive ? 'status-badge status-active' : 'stat
                 heading = displayName;
                 intro = `<strong>${displayName}</strong> have only had one match together so far.`;
                 document.getElementById('pageTitle').textContent = 'Individual Team Statistics';
-                document.title = `${displayName} - Elite Wrestler Ratings`;
+                document.title = `${displayName} AEW Match Ratings & Stats | Elite Wrestler Ratings`;
 
                 // Link each member whose own stats page exists
                 const members = teams[teamName] || [];
