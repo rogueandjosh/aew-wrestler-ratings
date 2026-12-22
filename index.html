@@ -4049,15 +4049,56 @@
             return extras;
         }
 
-        function otdStep(delta) {
+        function otdStep(delta, fromSwipe) {
             const next = otdState.index + delta;
             if (next < 0 || next >= otdState.matches.length) return;
             otdState.index = next;
             renderOtdMatch(true);
+            if (fromSwipe) return;   // no button focus ring after a swipe
             const btn = document.querySelector(delta > 0 ? '#teaserCard .otd-nav-next' : '#teaserCard .otd-nav-prev');
             const fallback = document.querySelector('#teaserCard .otd-nav-btn:not([hidden])');
             (btn && !btn.hidden ? btn : fallback)?.focus({ preventScroll: true });
         }
+
+        // Swipe left/right on the On This Day card (phones/tablets) = Another / Previous.
+        // Listeners sit on the card itself, which stays in place when its contents are
+        // redrawn. Only clearly sideways swipes count, so scrolling the page still works,
+        // and swipes that start inside something that scrolls sideways are left alone.
+        (function setupOtdSwipe() {
+            const attach = () => {
+                const card = document.getElementById('teaserCard');
+                if (!card || card.dataset.swipeReady) return;
+                card.dataset.swipeReady = '1';
+                let startX = 0, startY = 0, tracking = false;
+                const scrollsSideways = el => {
+                    for (; el && el !== card; el = el.parentElement) {
+                        const ox = getComputedStyle(el).overflowX;
+                        if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth) return true;
+                    }
+                    return false;
+                };
+                card.addEventListener('touchstart', e => {
+                    tracking = e.touches.length === 1
+                        && !card.classList.contains('minimised')
+                        && otdState && otdState.matches && otdState.matches.length > 1
+                        && !scrollsSideways(e.target);
+                    if (!tracking) return;
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }, { passive: true });
+                card.addEventListener('touchend', e => {
+                    if (!tracking) return;
+                    tracking = false;
+                    const t = e.changedTouches[0];
+                    const dx = t.clientX - startX, dy = t.clientY - startY;
+                    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+                    otdStep(dx < 0 ? 1 : -1, true);   // swipe left = next, right = previous
+                }, { passive: true });
+                card.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attach);
+            else attach();
+        })();
 
         function buildOtdNav() {
             const n = otdState.matches.length;
