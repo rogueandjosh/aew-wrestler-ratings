@@ -30,7 +30,7 @@
      "note": "Six different men reached #1. He held it for more weeks than any two of the others put together.",
      "top": {
       "head": [
-       "Average",
+       "Average rating",
        "Weeks at #1"
       ],
       "rows": [
@@ -59,7 +59,8 @@
         "138.0",
         "10"
        ]
-      ]
+      ],
+      "first": "Wrestler"
      }
     },
     {
@@ -82,7 +83,7 @@
      "note": "Four matches rated 9+, more than anyone else in AEW.",
      "top": {
       "head": [
-       "Average",
+       "Average rating",
        "Weeks at #1"
       ],
       "rows": [
@@ -111,7 +112,8 @@
         "115.0",
         "0"
        ]
-      ]
+      ],
+      "first": "Wrestler"
      }
     },
     {
@@ -135,7 +137,7 @@
      "note": "#1 in every single week of the year.",
      "top": {
       "head": [
-       "Average",
+       "Average rating",
        "Weeks at #1"
       ],
       "rows": [
@@ -164,7 +166,8 @@
         "122.8",
         "0"
        ]
-      ]
+      ],
+      "first": "Team"
      }
     },
     {
@@ -188,7 +191,7 @@
      "note": "Timeless Love Bombs had the best average, but over only 13 ranked weeks. Divine Dominion were ranked for 41.",
      "top": {
       "head": [
-       "Average",
+       "Average rating",
        "Weeks at #1"
       ],
       "rows": [
@@ -217,7 +220,8 @@
         "105.5",
         "12"
        ]
-      ]
+      ],
+      "first": "Team"
      }
     },
     {
@@ -242,7 +246,7 @@
      "note": "The Demand had more weeks at #1, but 15 points less on average.",
      "top": {
       "head": [
-       "Average",
+       "Average rating",
        "Weeks at #1"
       ],
       "rows": [
@@ -266,7 +270,8 @@
         "110.1",
         "1"
        ]
-      ]
+      ],
+      "first": "Team"
      }
     },
     {
@@ -294,9 +299,9 @@
      "note": "The best team from any division: tag or trios.",
      "top": {
       "head": [
-       "Average",
+       "Average rating",
        "Match average",
-       "8+"
+       "Matches at 8+"
       ],
       "rows": [
        [
@@ -317,7 +322,8 @@
         "7.57",
         "4"
        ]
-      ]
+      ],
+      "first": "Team"
      }
     }
    ]
@@ -789,7 +795,8 @@
         "Revolution",
         "9.37"
        ]
-      ]
+      ],
+      "first": "PPV"
      }
     },
     {
@@ -840,7 +847,8 @@
         "A Tribute To The Butcher Andy Williams",
         "9.04"
        ]
-      ]
+      ],
+      "first": "Show"
      }
     }
    ]
@@ -868,7 +876,7 @@
      "note": "The highest peak of anyone whose first match on the site was in 2026.",
      "top": {
       "head": [
-       "Peak"
+       "Peak rating"
       ],
       "rows": [
        [
@@ -887,7 +895,8 @@
         "Austin Creed",
         "126.4"
        ]
-      ]
+      ],
+      "first": "Wrestler"
      }
     },
     {
@@ -910,8 +919,8 @@
      "note": "Rating at the end of 2026 against the end of 2025, for wrestlers who started outside the top 10.",
      "top": {
       "head": [
-       "Gain",
-       "Rank"
+       "Points gained",
+       "Ranking"
       ],
       "rows": [
        [
@@ -939,8 +948,10 @@
         "+12.2",
         "#14 to #9"
        ]
-      ]
-     }
+      ],
+      "first": "Wrestler"
+     },
+     "unit": "rating points gained"
     },
     {
      "id": "gain",
@@ -958,7 +969,7 @@
      "note": "Aug '26 Week 5, the week of All In: London. A record for singles wrestlers on the site.",
      "top": {
       "head": [
-       "Gain",
+       "Points gained",
        "Week"
       ],
       "rows": [
@@ -977,8 +988,10 @@
         "+16.6",
         "Jun Week 4"
        ]
-      ]
-     }
+      ],
+      "first": "Wrestler"
+     },
+     "unit": "points gained in a week"
     },
     {
      "id": "run",
@@ -997,7 +1010,7 @@
      "note": "It’s 88 in a row counting back into 2025.",
      "top": {
       "head": [
-       "Weeks in a row"
+       "Weeks in a row at #1"
       ],
       "rows": [
        [
@@ -1020,7 +1033,8 @@
         "The Dangerous New Level",
         "14"
        ]
-      ]
+      ],
+      "first": "Wrestler or team"
      }
     },
     {
@@ -1033,13 +1047,13 @@
      "stats": [
       [
        "156.3",
-       "Aug '26 Week 5"
+       "peak rating, Aug '26 Week 5"
       ]
      ],
      "note": "The best rating anyone reached in 2026, in any division.",
      "top": {
       "head": [
-       "Peak",
+       "Peak rating",
        "Week"
       ],
       "rows": [
@@ -1068,8 +1082,10 @@
         "153.9",
         "Dec Week 3"
        ]
-      ]
-     }
+      ],
+      "first": "Wrestler or team"
+     },
+     "unit": "peak rating"
     },
     {
      "id": "reign",
@@ -1120,8 +1136,10 @@
         "117 to 126.4",
         "8.12"
        ]
-      ]
-     }
+      ],
+      "first": "Wrestler"
+     },
+     "unit": "title rating gained"
     },
     {
      "id": "consistent-m",
@@ -1138,7 +1156,7 @@
      ],
      "top": {
       "head": [
-       "Weeks in top 10"
+       "Weeks in the top 10"
       ],
       "rows": [
        [
@@ -1161,8 +1179,10 @@
         "Kenny Omega",
         "41"
        ]
-      ]
-     }
+      ],
+      "first": "Wrestler"
+     },
+     "unit": "weeks in the top 10"
     },
     {
      "id": "consistent-w",
@@ -1179,7 +1199,7 @@
      ],
      "top": {
       "head": [
-       "Weeks in top 10"
+       "Weeks in the top 10"
       ],
       "rows": [
        [
@@ -1202,8 +1222,10 @@
         "Jamie Hayter",
         "39"
        ]
-      ]
-     }
+      ],
+      "first": "Wrestler"
+     },
+     "unit": "weeks in the top 10"
     },
     {
      "id": "bmotw",
@@ -1222,7 +1244,8 @@
      "more": [
       "best-match-of-the-week.html",
       "See every week’s best match"
-     ]
+     ],
+     "unit": "best-match weeks"
     },
     {
      "id": "most-matches",
@@ -1259,7 +1282,8 @@
         "Mike Bailey",
         "42"
        ]
-      ]
+      ],
+      "first": "Wrestler"
      }
     }
    ]
@@ -1314,7 +1338,7 @@
      "top": {
       "head": [
        "Match average",
-       "8+"
+       "Matches at 8+"
       ],
       "plain": true,
       "rows": [
@@ -1343,7 +1367,8 @@
         "7.54",
         "6 of 15"
        ]
-      ]
+      ],
+      "first": "Title"
      }
     },
     {
@@ -1379,7 +1404,7 @@
      ],
      "top": {
       "head": [
-       "Weeks in top 5"
+       "Weeks in the top 5"
       ],
       "rows": [
        [
@@ -1402,8 +1427,10 @@
         "Jon Moxley",
         "20"
        ]
-      ]
-     }
+      ],
+      "first": "Wrestler"
+     },
+     "unit": "weeks in the top 5"
     },
     {
      "id": "top5-w",
@@ -1420,7 +1447,7 @@
      ],
      "top": {
       "head": [
-       "Weeks in top 5"
+       "Weeks in the top 5"
       ],
       "rows": [
        [
@@ -1443,8 +1470,10 @@
         "Jamie Hayter",
         "32"
        ]
-      ]
-     }
+      ],
+      "first": "Wrestler"
+     },
+     "unit": "weeks in the top 5"
     },
     {
      "id": "eights",
@@ -1462,7 +1491,7 @@
      "note": "Mercedes Mone had the most at 9+, with 4.",
      "top": {
       "head": [
-       "8+ matches"
+       "Matches at 8+"
       ],
       "rows": [
        [
@@ -1477,8 +1506,10 @@
         "Darby Allin",
         "11"
        ]
-      ]
-     }
+      ],
+      "first": "Wrestler"
+     },
+     "unit": "matches at 8+"
     }
    ]
   }

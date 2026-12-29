@@ -105,7 +105,8 @@
         .roll a:hover { background: rgba(255, 215, 0, 0.1); }
         .roll small { display: block; font-size: 0.9em; color: var(--muted); }
         .roll span { font-weight: 900; }
-        .roll b { flex: none; font-family: var(--big); font-size: 1.45em; line-height: 1; color: var(--gold); }
+        .roll em { flex: none; max-width: 40%; text-align: right; font-style: normal; font-size: 0.86em; line-height: 1.15; color: var(--muted); }
+        .roll b { display: block; font-family: var(--big); font-size: 1.7em; line-height: 1; color: var(--gold); }
 
         /* ── Sections ── */
         section { margin-bottom: 52px; scroll-margin-top: 90px; }
@@ -169,6 +170,7 @@
         .stake { color: var(--muted); font-size: 0.95em; }
         .list { list-style: none; }
         .list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: left; }
+        .list .head { padding: 8px 16px 6px; font-size: 0.86em; font-weight: 700; color: var(--muted); border-top: 0; }
         .list small { display: block; font-size: 0.9em; color: var(--muted); }
         .list b { flex: none; align-self: center; font-family: var(--big); font-size: 1.4em; line-height: 1.1; color: #4ade80; }
         .list b.r8 { color: #a3e635; } .list b.r7 { color: #d4e157; }
@@ -196,6 +198,7 @@
         .spot .face { width: 150px; height: 150px; }
         .spot .win { font-size: 3em; }
         .spot .peak { font-family: var(--big); font-weight: 800; font-size: 3.4em; line-height: 1; color: var(--gold); }
+        .cap { margin: -8px 0 10px; color: var(--muted); font-size: 0.92em; }
         .bar { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 10px; margin: 9px 0; }
         .bar i { display: flex; align-items: center; gap: 8px; font-style: normal; font-weight: 900; }
         .bar i::before { content: ''; height: 22px; width: calc((100% - 34px) * var(--w)); background: #6a70a0; border-radius: 0 5px 5px 0; }
@@ -229,9 +232,9 @@
         @media (max-width: 640px) {
             body { padding: 10px; }
             .grid { --n: 1; gap: 16px; }
-            .hero .vs .face { width: 110px; }
+            .hero .vs .face { width: 104px; }
             .hero .vs .win { font-size: 1.8em; }
-            .hero .score { font-size: 3.4em; }
+            .hero .score { font-size: 3em; }
             .col { font-size: 0.88em; }
             section > h2 { font-size: 1.55em; }
             .panel { padding: 16px; }
@@ -310,8 +313,8 @@
 
     function topTable(t) {
         const name = (r, i) => t.links ? `<a href="${t.links[i]}">${esc(r[0])}</a>` : t.plain ? esc(r[0]) : statsLink(r[0]);
-        return `<table><tr><th>&nbsp;</th>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>
-            ${t.rows.map((r, i) => `<tr${i ? '' : ' class="first"'} data-find="${esc((teams[r[0]] || []).join(' '))}"><td>${name(r, i)}</td>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+        return `<table><tr><th>${esc(t.first)}</th>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>
+            ${t.rows.map((r, i) => `<tr class="row${i ? '' : ' first'}" data-find="${esc((teams[r[0]] || []).join(' '))}"><td>${name(r, i)}</td>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
     }
 
     function awardHtml(a) {
@@ -320,7 +323,7 @@
             <div class="win">${a.link ? `<a href="${a.link}">${esc(a.winner)}</a>` : statsLink(a.winner)}</div>
             <div class="stats">${a.stats.map(s => `<div class="stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>`;
         const who = a.who || [...a.match.a, ...a.match.b];
-        const more = a.list ? `<details><summary><span>Next best</span></summary><ul class="list">${a.list.map(matchRow).join('')}</ul></details>`
+        const more = a.list ? `<details><summary><span>Next best</span></summary><ul class="list"><li class="head"><span>Match</span><span>Match rating</span></li>${a.list.map(matchRow).join('')}</ul></details>`
             : a.top ? `<details><summary><span>See the top ${a.top.rows.length}</span></summary>${topTable(a.top)}</details>`
             : a.more ? `<a class="more" href="${a.more[0]}">${esc(a.more[1])} →</a>` : '';
         return `<article class="award${a.hero ? ' hero' : ''}${a.calm ? ' calm' : ''}" id="${a.id}">
@@ -330,14 +333,14 @@
     function spotlightHtml(s) {
         const max = s.bars[0][1];
         return `<section id="spotlight"><h2>💎 AEW’s best ever?</h2><p class="sub">Mercedes Mone’s 2026, and how it compares with any woman in AEW history.</p>
-            <div class="panel"><div class="spot">${face(s.name)}<div><div class="win">${statsLink(s.name)}</div><div class="peak">${s.peak}</div><p>${esc(s.peakNote)}</p></div></div>
-            <div class="two"><div><h3>Her best matches of 2026</h3><table>${s.matches.map(m => `<tr><td>vs ${statsLink(m.b[0])}</td><td><a href="${m.show}">${esc(m.when)}</a></td><td><strong>${m.r}</strong></td></tr>`).join('')}</table></div>
-            <div><h3>Career AEW matches rated 8+</h3>${s.bars.map((b, i) => `<div class="bar${i ? '' : ' top'}"><span>${esc(b[0])}</span><i style="--w:${b[1] / max}">${b[1]}</i></div>`).join('')}<p class="note">${esc(s.foot)}</p></div></div></div></section>`;
+            <div class="panel"><div class="spot">${face(s.name)}<div><div class="win">${statsLink(s.name)}</div><div class="peak">${s.peak}</div><p><strong>Peak rating.</strong> ${esc(s.peakNote)}</p></div></div>
+            <div class="two"><div><h3>Her best matches of 2026</h3><table><tr><th>Match</th><th>Show</th><th>Match rating</th></tr>${s.matches.map(m => `<tr><td>vs ${statsLink(m.b[0])}</td><td><a href="${m.show}">${esc(m.when)}</a></td><td><strong>${m.r}</strong></td></tr>`).join('')}</table></div>
+            <div><h3>Career AEW matches rated 8+</h3><p class="note cap">Number of matches</p>${s.bars.map((b, i) => `<div class="bar${i ? '' : ' top'}"><span>${esc(b[0])}</span><i style="--w:${b[1] / max}">${b[1]}</i></div>`).join('')}<p class="note">${esc(s.foot)}</p></div></div></div></section>`;
     }
 
     // Every award on one list, each linking down to its card
     function winnersHtml(sections) {
-        const row = a => `<a href="#${a.id}"><span><small>${esc(a.name)}</small>${a.match ? versus(a.match) : esc(a.winner)}</span><b>${esc(a.match ? a.match.r : a.stats[0][0])}</b></a>`;
+        const row = a => `<a href="#${a.id}"><span><small>${esc(a.name)}</small>${a.match ? versus(a.match) : esc(a.winner)}</span><em><b>${esc(a.match ? a.match.r : a.stats[0][0])}</b>${esc(a.unit || (a.match ? 'match rating' : a.stats[0][1]))}</em></a>`;
         const order = [sections[0], sections[2], sections[1], sections[3]].filter(Boolean);   // keeps the two columns level
         return `<section id="winners"><h2>🏆 All the winners</h2><p class="sub">Tap any award to see the full story.</p>
             <div class="roll">${order.map(s => `<div><h3>${s.icon} ${esc(s.title)}</h3>${s.awards.map(row).join('')}</div>`).join('')}</div></section>`;
@@ -350,7 +353,7 @@
         const box = document.getElementById('find'), clear = document.getElementById('clear'), found = document.getElementById('found');
         const blocks = [...document.querySelectorAll('.award, #spotlight .panel, #spotlight .two, #year .panel')];
         const index = blocks.map(el => ({ el, text: textOf(el), won: el.matches('.award') ? plain((el.querySelector('[data-show]') ? '' : el.querySelector('.in').dataset.find) + ' ' + [...el.querySelectorAll('.win')].map(w => w.textContent).join(' ')) : '',
-            rows: [...el.querySelectorAll('details tr, details li')].map(r => ({ r, text: textOf(r) })) }));
+            rows: [...el.querySelectorAll('details tr.row, details li:not(.head)')].map(r => ({ r, text: textOf(r) })) }));
         let opened = [];
         function run(jump) {
             const words = plain(box.value).trim().split(' ').filter(Boolean), on = words.length > 0;
@@ -398,7 +401,7 @@
         return `<section id="year"><h2>📈 The year in numbers</h2><p class="sub">AEW’s best year on the site so far, on every measure here.</p>
             <div class="two"><div class="panel"><h3>Average match rating</h3><div class="legend"><span style="--k:#ffd700">PPVs</span><span style="--k:#9aa3e0">All matches</span></div>${lineChart(d.years)}</div>
             <div class="panel"><h3>Matches rated 8+</h3><div class="cols">${d.years.map((y, i) => `<div class="col${i === last ? ' top' : ''}">${y[3]}<i style="--h:${y[3] / max}"></i>${y[0]}</div>`).join('')}</div></div></div>
-            <div class="two mt"><div class="panel"><h3>How the shows compared in ${d.year}</h3><table><tr><th>&nbsp;</th><th>Match average</th><th>Rated 8+</th><th>Show average</th></tr>${d.shows.map((r, i) => `<tr${i ? '' : ' class="first"'}>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>
+            <div class="two mt"><div class="panel"><h3>How the shows compared in ${d.year}</h3><table><tr><th>Show</th><th>Match average</th><th>Matches at 8+</th><th>Show rating</th></tr>${d.shows.map((r, i) => `<tr${i ? '' : ' class="first"'}>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>
             <div class="panel"><h3>Ever-present: ranked in all 52 weeks</h3><div class="crew">${d.everPresent.map(n => `<a href="wrestler-stats.html?wrestler=${slug(n)}">${face(n)}${esc(n)}</a>`).join('')}</div></div></div></section>`;
     }
 
@@ -408,10 +411,10 @@
         JSON.stringify(d, (k, v) => { if (v && v.an) teams[v.an] = v.a; if (v && v.bn) teams[v.bn] = v.b; if (v && v.who && v.who.length > 1 && !v.link) teams[v.winner] = v.who; return v; });
         const sec = s => `<section id="${s.id}"><h2>${s.icon} ${esc(s.title)}</h2><p class="sub">${esc(s.sub)}</p><div class="grid">${s.awards.map(awardHtml).join('')}</div></section>`;
         const main = d.sections.filter(s => !s.extra), extra = d.sections.filter(s => s.extra);
-        const nav = [['winners', 'All winners'], ...main.map(s => [s.id, s.short || s.title]), ['spotlight', 'Mercedes Mone'], ...extra.map(s => [s.id, s.short || s.title]), ['year', 'The year']];
+        const nav = [...main.map(s => [s.id, s.short || s.title]), ['spotlight', 'Mercedes Mone'], ...extra.map(s => [s.id, s.short || s.title]), ['year', 'The year'], ['winners', 'All winners']];
         document.getElementById('jump').innerHTML = nav.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('');
         document.getElementById('pick').innerHTML = nav.map(([id, t]) => `<option value="${id}">${esc(t)}</option>`).join('');
-        document.getElementById('main').innerHTML = winnersHtml([...main, ...extra]) + main.map(sec).join('') + spotlightHtml(d.spotlight) + extra.map(sec).join('') + yearHtml(d) +
+        document.getElementById('main').innerHTML = main.map(sec).join('') + spotlightHtml(d.spotlight) + extra.map(sec).join('') + yearHtml(d) + winnersHtml([...main, ...extra]) +
             `<div class="how"><p>${esc(d.weeks)}. ${esc(d.method)} Best-of-division lists show acts ranked for at least 10 weeks.</p><p>See the awards post on Instagram: <a href="https://www.instagram.com/elitewrestlerratings" target="_blank" rel="noopener">@elitewrestlerratings</a></p></div>`;
 
         setUpSearch();
