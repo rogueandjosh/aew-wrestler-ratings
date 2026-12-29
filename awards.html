@@ -411,7 +411,7 @@
         JSON.stringify(d, (k, v) => { if (v && v.an) teams[v.an] = v.a; if (v && v.bn) teams[v.bn] = v.b; if (v && v.who && v.who.length > 1 && !v.link) teams[v.winner] = v.who; return v; });
         const sec = s => `<section id="${s.id}"><h2>${s.icon} ${esc(s.title)}</h2><p class="sub">${esc(s.sub)}</p><div class="grid">${s.awards.map(awardHtml).join('')}</div></section>`;
         const main = d.sections.filter(s => !s.extra), extra = d.sections.filter(s => s.extra);
-        const nav = [...main.map(s => [s.id, s.short || s.title]), ['spotlight', 'Mercedes Mone'], ...extra.map(s => [s.id, s.short || s.title]), ['year', 'The year'], ['winners', 'All winners']];
+        const nav = [...main.map(s => [s.id, s.short || s.title]), ['spotlight', 'Mercedes'], ...extra.map(s => [s.id, s.short || s.title]), ['year', 'The year'], ['winners', 'All winners']];
         document.getElementById('jump').innerHTML = nav.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('');
         document.getElementById('pick').innerHTML = nav.map(([id, t]) => `<option value="${id}">${esc(t)}</option>`).join('');
         document.getElementById('main').innerHTML = main.map(sec).join('') + spotlightHtml(d.spotlight) + extra.map(sec).join('') + yearHtml(d) + winnersHtml([...main, ...extra]) +
