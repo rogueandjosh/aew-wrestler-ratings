@@ -368,7 +368,7 @@
       "r": "9.64",
       "show": "shows.html?path=type:ppv>all+in>all+in:+london>ed:all+in:+london+%2726|2026-08-30",
       "when": "All In: London, 30 August",
-      "stake": "AEW World Championship"
+      "stake": "AEW World Title"
      },
      "note": "Also the men's PPV Match of the Year.",
      "list": [
@@ -448,7 +448,8 @@
       "bn": null,
       "r": "9.33",
       "show": "shows.html?path=type:ppv>all+in>all+in:+london>ed:all+in:+london+%2726|2026-08-30",
-      "when": "All In: London"
+      "when": "All In: London",
+      "stake": "AEW Women's World Title"
      },
      "list": [
       {
@@ -524,7 +525,7 @@
       "r": "9.28",
       "show": "shows.html?path=type:ppv>full+gear>ed:full+gear+%2726|2026-11-14",
       "when": "Full Gear",
-      "stake": "Texas Death Match"
+      "stake": "AEW World Trios Titles, Texas Death Match"
      },
      "list": [
       {
@@ -613,7 +614,8 @@
       "bn": "FTR",
       "r": "9.17",
       "show": "shows.html?path=type:ppv>revolution>ed:revolution+%2726|2026-03-15",
-      "when": "Revolution"
+      "when": "Revolution",
+      "stake": "AEW World Tag Team Titles"
      },
      "list": [
       {
@@ -697,7 +699,7 @@
       "r": "8.22",
       "show": "shows.html?path=type:ppv>all+out>ed:all+out+%2726|2026-09-26",
       "when": "All Out",
-      "stake": "Chicago Street Fight"
+      "stake": "AEW Women's World Tag Team Titles, Chicago Street Fight"
      },
      "list": [
       {
@@ -849,7 +851,7 @@
       "r": "9.22",
       "show": "shows.html?path=type:weekly>collision>regular>ry:2026>ed:collision|2026-12-05",
       "when": "Collision, 5 December",
-      "stake": "Women's World Championship"
+      "stake": "AEW Women's World Title"
      },
      "list": [
       {
@@ -1267,6 +1269,7 @@
      "who": [
       "Darby Allin"
      ],
+     "title": "AEW World Title",
      "belt": "aew-world-heavyweight-title",
      "stats": [
       [
@@ -1282,8 +1285,15 @@
        "matches"
       ]
      ],
-     "note": "AEW World Title, April to May. Six of the eight were rated 8+. Judged on points gained and match average together, for reigns of three or more matches.",
+     "note": "April to May. Six of the eight were rated 8+. Judged on points gained and match average together, for reigns of three or more matches.",
      "top": {
+      "sub": [
+       "AEW World Title",
+       "AEW World Trios Titles",
+       "AEW International Title",
+       "AEW Women's World Title",
+       "AEW Continental Title"
+      ],
       "head": [
        "Title rating",
        "Match average"
@@ -1503,7 +1513,42 @@
        "matches"
       ]
      ],
-     "note": "All Out 9.25, WrestleDream 8.30, Full Gear 9.28. Counts rivalries of three or more matches."
+     "note": "All Out 9.25, WrestleDream 8.30, Full Gear 9.28. Counts rivalries of three or more matches.",
+     "top": {
+      "head": [
+       "Match average",
+       "Matches"
+      ],
+      "plain": true,
+      "rows": [
+       [
+        "The Dangerous New Level vs Brodido & Page",
+        "8.94",
+        "3"
+       ],
+       [
+        "Will Ospreay vs Mark Davis",
+        "8.39",
+        "3"
+       ],
+       [
+        "Darby Allin vs Kevin Knight",
+        "7.78",
+        "3"
+       ],
+       [
+        "FTR vs The Motor City Machine Guns",
+        "7.63",
+        "5"
+       ],
+       [
+        "Thekla vs Kris Statlander",
+        "7.51",
+        "3"
+       ]
+      ],
+      "first": "Rivalry"
+     }
     },
     {
      "id": "title",
@@ -1575,7 +1620,48 @@
       "show": "shows.html?path=type:weekly>collision>regular>ry:2026>ed:collision|2026-11-26",
       "when": "Collision, 26 November"
      },
-     "note": "Of the 17 matches rated 9+ this year, this had the fewest votes on Cagematch."
+     "note": "Of the 17 matches rated 9+ this year, this had the fewest votes on Cagematch.",
+     "top": {
+      "head": [
+       "Match rating",
+       "Votes"
+      ],
+      "links": [
+       "shows.html?path=type:weekly>collision>regular>ry:2026>ed:collision|2026-11-26",
+       "shows.html?path=type:weekly>collision>regular>ry:2026>ed:collision|2026-12-05",
+       "shows.html?path=type:weekly>dynamite>regular>ry:2026>ed:dynamite|2026-02-18",
+       "shows.html?path=type:weekly>dynamite>regular>ry:2026>ed:dynamite|2026-02-11",
+       "shows.html?path=type:weekly>dynamite>regular>ry:2026>ed:dynamite|2026-04-22"
+      ],
+      "rows": [
+       [
+        "Bandido vs Konosuke Takeshita",
+        "9.08",
+        "133"
+       ],
+       [
+        "Mercedes Mone vs AZM",
+        "9.22",
+        "175"
+       ],
+       [
+        "Swerve Strickland vs Kenny Omega",
+        "9.08",
+        "274"
+       ],
+       [
+        "Kyle Fletcher vs Tommaso Ciampa",
+        "9.08",
+        "275"
+       ],
+       [
+        "Darby Allin vs Tommaso Ciampa",
+        "9.13",
+        "313"
+       ]
+      ],
+      "first": "Match"
+     }
     },
     {
      "id": "top5-m",

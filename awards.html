@@ -151,6 +151,7 @@
         th:last-child, td:last-child { padding-right: 16px; }
         td { padding: 9px 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
         td:first-child { white-space: normal; }
+        td small { display: block; font-size: 0.86em; font-weight: 400; line-height: 1.2; color: var(--muted); }
         td a { text-decoration: none; }
         td a:hover { text-decoration: underline; }
         tr.first td { background: rgba(255, 215, 0, 0.1); font-weight: 900; color: #fff; }
@@ -166,8 +167,9 @@
         .vs .win:last-child { grid-column: 3; }
         .score { font-family: var(--big); font-weight: 800; font-size: 2.5em; line-height: 1; color: #4ade80; }
         .score.r8 { color: #a3e635; }
-        .when { margin-top: 12px; }
+        .when { margin-top: 12px; text-wrap: balance; }
         .stake { color: var(--muted); font-size: 0.95em; }
+        .win + .stake { margin-top: 6px; font-size: 1.05em; }
         .list { list-style: none; }
         .list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: left; }
         .list .head { padding: 8px 16px 6px; font-size: 0.86em; font-weight: 700; color: var(--muted); border-top: 0; }
@@ -312,23 +314,25 @@
     const versus = m => `${esc(m.an || m.a.join(' & '))} vs ${esc(m.bn || m.b.join(' & '))}`;
     const matchRow = m => `<li data-find="${esc([...m.a, ...m.b].join(' '))}"><span>${versus(m)}<small><a href="${m.show}">${esc(m.when)}</a></small></span><b class="${rateClass(m.r)}">${m.r}</b></li>`;
 
+    // Wrestlers in any team named in the text, for the search
+    const membersIn = text => Object.keys(teams).filter(t => text.includes(t)).flatMap(t => teams[t]).join(' ');
     function topTable(t) {
         const name = (r, i) => t.links ? `<a href="${t.links[i]}">${esc(r[0])}</a>` : t.plain ? esc(r[0]) : statsLink(r[0]);
         return `<table><tr><th>${esc(t.first)}</th>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>
-            ${t.rows.map((r, i) => `<tr class="row${i ? '' : ' first'}" data-find="${esc((teams[r[0]] || []).join(' '))}"><td>${name(r, i)}</td>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+            ${t.rows.map((r, i) => `<tr class="row${i ? '' : ' first'}" data-find="${esc(membersIn(r[0]))}"><td>${name(r, i)}${t.sub ? `<small>${esc(t.sub[i])}</small>` : ''}</td>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
     }
 
     function awardHtml(a) {
         const body = a.match ? matchHtml(a.match) : `
             ${faces(a.who, belt(a.belt))}
-            <div class="win">${a.link ? `<a href="${a.link}">${esc(a.winner)}</a>` : statsLink(a.winner)}</div>
+            <div class="win">${a.link ? `<a href="${a.link}">${esc(a.winner)}</a>` : statsLink(a.winner)}</div>${a.title ? `<p class="stake">${esc(a.title)}</p>` : ''}
             <div class="stats">${a.stats.map(s => `<div class="stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>`;
         const who = a.who || [...a.match.a, ...a.match.b];
         const more = a.list ? `<details><summary><span>See the top ${a.list.length + 1}</span></summary><ul class="list"><li class="head"><span>Match</span><span>Match rating</span></li>${[a.match, ...a.list].map(matchRow).join('')}</ul></details>`
             : a.top ? `<details><summary><span>See the top ${a.top.rows.length}</span></summary>${topTable(a.top)}</details>`
             : a.more ? `<a class="more" href="${a.more[0]}">${esc(a.more[1])} →</a>` : '';
         return `<article class="award${a.hero ? ' hero' : ''}${a.calm ? ' calm' : ''}" id="${a.id}">
-            <h3>${esc(a.name)}</h3><div class="in" data-find="${esc([...who, ...(a.winner ? Object.keys(teams).filter(t => a.winner.includes(t)).flatMap(t => teams[t]) : [])].join(' '))}"${a.top && a.top.links ? ' data-show' : ''}>${body}${a.note ? `<p class="note">${esc(a.note)}</p>` : ''}</div>${more}</article>`;
+            <h3>${esc(a.name)}</h3><div class="in" data-find="${esc([...who, membersIn(a.winner || '')].join(' '))}"${a.top && a.top.links ? ' data-show' : ''}>${body}${a.note ? `<p class="note">${esc(a.note)}</p>` : ''}</div>${more}</article>`;
     }
 
     function spotlightHtml(s) {
@@ -341,7 +345,7 @@
 
     // Every award on one list, each linking down to its card
     function winnersHtml(sections) {
-        const row = a => `<a href="#${a.id}"><span><small>${esc(a.name)}</small>${a.match ? versus(a.match) : esc(a.winner)}</span><em><b>${esc(a.match ? a.match.r : a.stats[0][0])}</b>${esc(a.unit || (a.match ? 'match rating' : a.stats[0][1]))}</em></a>`;
+        const row = a => `<a href="#${a.id}"><span><small>${esc(a.name)}</small>${a.match ? versus(a.match) : esc(a.winner) + (a.title ? `<small>${esc(a.title)}</small>` : '')}</span><em><b>${esc(a.match ? a.match.r : a.stats[0][0])}</b>${esc(a.unit || (a.match ? 'match rating' : a.stats[0][1]))}</em></a>`;
         const order = [sections[0], sections[2], sections[1], sections[3]].filter(Boolean);   // keeps the two columns level
         return `<section id="winners"><h2>🏆 All the winners</h2><p class="sub">Tap any award to see the full story.</p>
             <div class="roll">${order.map(s => `<div><h3>${s.icon} ${esc(s.title)}</h3>${s.awards.map(row).join('')}</div>`).join('')}</div></section>`;
@@ -349,7 +353,7 @@
 
     // ── Search: matches the start of each word, ignoring accents, apostrophes and capitals ──
     const plain = s => ' ' + s.normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9+#.]+/g, ' ') + ' ';
-    const textOf = el => plain([el, ...el.querySelectorAll('[data-find]')].map(e => e.dataset.find || '').join(' ') + ' ' + [...el.querySelectorAll('h3, .win, .when, .note, td, li, .crew a')].concat(el.matches('tr, li') ? el : []).map(e => e.textContent).join(' '));
+    const textOf = el => plain([el, ...el.querySelectorAll('[data-find]')].map(e => e.dataset.find || '').join(' ') + ' ' + [...el.querySelectorAll('h3, .win, .when, .stake, .note, td, li, .crew a')].concat(el.matches('tr, li') ? el : []).map(e => e.textContent).join(' '));
     function setUpSearch() {
         const box = document.getElementById('find'), clear = document.getElementById('clear'), found = document.getElementById('found');
         const blocks = [...document.querySelectorAll('.award, #spotlight .panel, #spotlight .two, #year .panel')];
