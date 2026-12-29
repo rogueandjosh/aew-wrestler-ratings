@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.elitewrestlerratings.com/awards.html" />
+    <!-- Owner opt-out: open any page with ?notrack once per browser to stop GA counting your visits (?track turns it back on) -->
+<script>
+  (function () {
+    try {
+      var q = location.search;
+      if (/[?&]notrack\b/.test(q)) localStorage.setItem('ewr_notrack', '1');
+      if (/[?&]track\b/.test(q)) localStorage.removeItem('ewr_notrack');
+      if (localStorage.getItem('ewr_notrack') === '1') window['ga-disable-G-6YFQ4441BC'] = true;
+    } catch (e) {}
+  })();
+</script>
+        <!-- Google Analytics (loads on first interaction, or after 6 seconds) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-6YFQ4441BC');
+  (function () {
+    var loaded = false;
+    function loadGA() {
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-6YFQ4441BC';
+      document.head.appendChild(s);
+    }
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (evt) {
+      window.addEventListener(evt, loadGA, { once: true, passive: true });
+    });
+    window.addEventListener('load', function () { setTimeout(loadGA, 6000); });
+  })();
+</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EWR Awards 2026 — Elite Wrestler Ratings</title>
+    <meta name="description" content="The 2026 EWR Awards: AEW's best wrestlers, teams, matches and shows of the year, decided by match ratings, not wins. Winners, runners-up and the numbers behind them.">
+    <meta property="og:title" content="EWR Awards 2026">
+    <meta property="og:description" content="AEW's best wrestlers, teams, matches and shows of 2026, decided by match ratings, not wins.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.elitewrestlerratings.com/awards.html">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Overlock:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="tooltips.css?v=2">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --gold: #ffd700; --gold2: #c9a84c; --line: rgba(255, 215, 0, 0.25); --muted: #b8b8b8; --big: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Overlock', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0; min-height: 100vh; padding: 20px; font-size: 16px; line-height: 1.4;
+        }
+        a { color: var(--gold); }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header.ewr-header h1 { font-family: var(--big); font-weight: 800; color: var(--gold); font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 0.95; margin: 24px 0 10px; }
+        header.ewr-header .subtitle { font-size: 1.15em; color: #fff; }
+
+        /* ── Jump links ── */
+        .jump {
+            position: sticky; top: 0; z-index: 50; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
+            padding: 12px; margin: -14px 0 34px; background: #23233a; border: 1px solid rgba(255, 215, 0, 0.45); border-radius: 15px;
+        }
+        .jump a {
+            padding: 9px 15px; border: 1px solid rgba(255, 215, 0, 0.45); border-radius: 20px; white-space: nowrap;
+            font-weight: 700; font-size: 0.95em; line-height: 1.2; text-decoration: none; transition: background 0.2s;
+        }
+        .jump a:hover, .jump a.on { background: var(--gold); color: #1a1a2e; }
+
+        /* ── Sections ── */
+        section { margin-bottom: 52px; scroll-margin-top: 84px; }
+        section > h2 { color: var(--gold); font-size: 1.8em; line-height: 1.2; }
+        .sub { color: var(--muted); margin: 4px 0 20px; font-size: 1.05em; }
+        .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; --n: 3; }
+        .grid:has(details[open]) { align-items: flex-start; }
+
+        /* ── One award ── */
+        .award { background: #24263a; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; scroll-margin-top: 84px; display: flex; flex-direction: column; flex: 0 0 calc((100% - 20px * (var(--n) - 1)) / var(--n)); min-width: 0; }
+        .award h3 { padding: 11px 16px; background: var(--gold2); color: #171929; font-size: 1.08em; font-weight: 900; line-height: 1.2; text-align: center; }
+        .award .in { padding: 18px 16px 16px; text-align: center; flex: 1; }
+        .faces { display: flex; justify-content: center; margin-bottom: 12px; min-height: 108px; }
+        .face { display: block; flex: none; overflow: hidden; border-radius: 50%; border: 3px solid var(--gold); background: #1a1a2e; }
+        .face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .faces .face { width: 108px; height: 108px; }
+        .faces .face + .face { margin-left: -26px; }
+        .faces.n3 .face { width: 96px; height: 96px; }
+        .faces .belt { width: auto; height: 108px; max-width: 210px; border: none; border-radius: 0; background: none; object-fit: contain; mix-blend-mode: lighten; }
+        .faces .face + .belt { margin-left: 10px; max-width: 150px; }
+        .win { font-family: var(--big); font-weight: 800; font-size: 2.1em; line-height: 1; }
+        .win a { color: #fff; text-decoration: none; }
+        .win a:hover { color: var(--gold); text-decoration: underline; }
+        .stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px; margin-top: 12px; }
+        .stat b { display: block; font-family: var(--big); font-weight: 800; font-size: 1.9em; line-height: 1; color: var(--gold); }
+        .stat span { font-size: 0.92em; color: var(--muted); }
+        .note { margin-top: 12px; color: #d5d8ea; }
+
+        details { border-top: 1px solid var(--line); }
+        summary { padding: 12px 16px; min-height: 46px; cursor: pointer; color: var(--gold); font-weight: 700; text-align: center; list-style: none; }
+        summary::-webkit-details-marker { display: none; }
+        summary::after { content: ' ▾'; }
+        details[open] summary::after { content: ' ▴'; }
+        summary:hover { background: rgba(255, 215, 0, 0.08); }
+        .more { display: block; border-top: 1px solid var(--line); padding: 12px 16px; font-weight: 700; text-align: center; text-decoration: none; }
+        .more:hover { background: rgba(255, 215, 0, 0.08); }
+        table { width: 100%; border-collapse: collapse; }
+        th { padding: 6px 8px; font-size: 0.86em; color: var(--muted); font-weight: 700; text-align: right; vertical-align: bottom; line-height: 1.15; }
+        th:first-child, td:first-child { text-align: left; padding-left: 16px; }
+        th:last-child, td:last-child { padding-right: 16px; }
+        td { padding: 9px 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: right; font-variant-numeric: tabular-nums; }
+        td a { text-decoration: none; }
+        td a:hover { text-decoration: underline; }
+        tr.first td { background: rgba(255, 215, 0, 0.1); font-weight: 900; color: #fff; }
+
+        /* ── Matches ── */
+        .vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: start; }
+        .side .faces { min-height: 84px; margin-bottom: 8px; align-items: center; }
+        .side .faces .face { width: 84px; height: 84px; }
+        .side .faces.n2 .face { width: 70px; height: 70px; }
+        .side .faces.n3 .face { width: 58px; height: 58px; }
+        .side .faces .face + .face { margin-left: -24px; }
+        .side .win { font-size: 1.45em; }
+        .score { font-family: var(--big); font-weight: 800; font-size: 2.5em; line-height: 84px; color: #4ade80; }
+        .score.r8 { color: #a3e635; }
+        .when { margin-top: 12px; }
+        .stake { color: var(--muted); font-size: 0.95em; }
+        .list { list-style: none; }
+        .list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: left; }
+        .list small { display: block; font-size: 0.9em; color: var(--muted); }
+        .list b { font-family: var(--big); font-size: 1.4em; line-height: 1.1; color: #4ade80; }
+        .list b.r8 { color: #a3e635; } .list b.r7 { color: #d4e157; }
+
+        .hero { flex-basis: 100%; border: 2px solid var(--gold); }
+        .hero h3 { font-size: 1.4em; padding: 14px; }
+        .hero .side .faces .face { width: 170px; height: 170px; }
+        .hero .side .win { font-size: 2.7em; }
+        .hero .score { font-size: 5.4em; line-height: 170px; }
+        .hero .when { font-size: 1.15em; }
+        .calm h3 { background: #6b6f86; color: #fff; }
+        .calm .face { border-color: #d5d8ea; }
+        .calm .stat b { color: #fff; }
+
+        /* ── Mercedes Mone, the year ── */
+        .panel { background: #24263a; border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+        .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+        .panel h3 { color: var(--gold); font-size: 1.2em; margin-bottom: 12px; }
+        .panel table td:first-child, .panel table th:first-child { padding-left: 0; }
+        .panel table td:last-child, .panel table th:last-child { padding-right: 0; }
+        .spot { display: flex; align-items: center; gap: 24px; margin-bottom: 20px; }
+        .spot .face { width: 150px; height: 150px; }
+        .spot .win { font-size: 3em; }
+        .spot .peak { font-family: var(--big); font-weight: 800; font-size: 3.4em; line-height: 1; color: var(--gold); }
+        .bar { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 10px; margin: 9px 0; }
+        .bar i { display: flex; align-items: center; gap: 8px; font-style: normal; font-weight: 900; }
+        .bar i::before { content: ''; height: 22px; width: calc((100% - 34px) * var(--w)); background: #6a70a0; border-radius: 0 5px 5px 0; }
+        .bar.top i::before { background: var(--gold); }
+        .cols { display: flex; align-items: flex-end; gap: 8px; height: 220px; }
+        .col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; font-weight: 700; }
+        .col i { width: 100%; max-width: 52px; height: calc((100% - 52px) * var(--h)); background: #6a70a0; border-radius: 5px 5px 0 0; }
+        .col.top i { background: var(--gold); }
+        .col.top { color: var(--gold); }
+        .legend { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 6px; }
+        .legend span::before { content: ''; display: inline-block; width: 22px; height: 4px; margin-right: 7px; vertical-align: middle; background: var(--k); border-radius: 2px; }
+        svg text { font-family: 'Overlock', Arial, sans-serif; font-weight: 700; }
+        .crew { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+        .crew a { width: 92px; text-align: center; color: #e0e0e0; text-decoration: none; font-size: 0.95em; line-height: 1.15; }
+        .crew a:hover { color: var(--gold); }
+        .crew .face { width: 72px; height: 72px; margin: 0 auto 6px; border-width: 2px; }
+        .mt { margin-top: 20px; }
+        .how { text-align: center; color: var(--muted); max-width: 760px; margin: 0 auto; }
+        .how p + p { margin-top: 8px; }
+
+        footer { text-align: center; padding: 20px; margin-top: 40px; border-top: 1px solid rgba(255, 215, 0, 0.3); color: #999; font-size: 0.9em; }
+        footer a { text-decoration: none; }
+        footer p { margin-bottom: 4px; }
+
+        @media (max-width: 1000px) { .grid { --n: 2; } }
+        @media (max-width: 760px) {
+            .two { grid-template-columns: minmax(0, 1fr); }
+            .jump { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+            .jump::-webkit-scrollbar { display: none; }
+        }
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            .grid { --n: 1; gap: 16px; }
+            .hero .side .faces .face { width: 104px; height: 104px; }
+            .hero .side .faces { min-height: 104px; }
+            .hero .side .win { font-size: 1.8em; }
+            .hero .score { font-size: 3.6em; line-height: 104px; }
+            section > h2 { font-size: 1.55em; }
+            .panel { padding: 16px; }
+            .spot { gap: 16px; } .spot .face { width: 104px; height: 104px; } .spot .win { font-size: 2.2em; } .spot .peak { font-size: 2.6em; }
+            .bar { grid-template-columns: 124px 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+    <link rel="stylesheet" href="header.css?v=1">
+</head>
+<body>
+<div class="container">
+
+    <header class="ewr-header">
+        <div class="nav-buttons">
+            <button type="button" onclick="goBack()" class="back-link">← Back</button>
+            <a href="/" class="back-link">🏠 Home</a>
+        </div>
+        <button id="tooltipToggle" class="active" onclick="toggleTooltips()" title="Turn the extra info boxes on or off">💡 Tooltips ON</button>
+        <h1>🏅 EWR Awards <span id="yr">2026</span></h1>
+        <p class="subtitle">AEW’s best of the year, decided by match ratings, not wins.</p>
+    </header>
+    <nav class="jump" id="jump" aria-label="Award sections"></nav>
+
+    <main id="main"><p class="how">Loading the awards…</p></main>
+
+</div>
+
+<footer>
+    <p>Wrestler images sourced from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> under Creative Commons licenses.</p>
+    <p>All images are used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> or compatible licenses and remain property of their respective copyright holders.</p>
+    <p>Match ratings data sourced from <a href="https://www.cagematch.net" target="_blank" rel="noopener">Cagematch.net</a>.</p>
+    <p style="margin-top: 10px;">&copy; 2026 Elite Wrestler Ratings. All rights reserved.</p>
+</footer>
+
+<script src="tooltips.js?v=3"></script>
+<script>
+    // Everything on this page is drawn from awards-<year>.json. For next year's awards,
+    // add awards-2027.json in the same layout and change AWARDS_YEAR.
+    const AWARDS_YEAR = 2026;
+
+    function goBack() {
+        if (document.referrer && document.referrer.includes(window.location.origin)) window.history.back();
+        else window.location.href = '/';
+    }
+
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    // Same rule as createSlug() on the other pages
+    const slug = n => n.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim();
+    const statsLink = n => `<a href="wrestler-stats.html?wrestler=${slug(n)}">${esc(n)}</a>`;
+    let photos = {};   // name → [zoom, x%, y%]: hides the black bars some photos are saved with
+    const face = n => {
+        const p = photos[n], zoom = p ? ` style="transform: scale(${p[0]}); transform-origin: ${p[1]}% ${p[2]}%"` : '';
+        return `<span class="face"><img src="images/wrestlers/${slug(n)}.jpg" alt="${esc(n)}" loading="lazy"${zoom} onerror="this.onerror=null;this.removeAttribute('style');this.src='images/placeholder.png'"></span>`;
+    };
+    const faces = (list, extra = '') => `<div class="faces n${list.length}">${list.map(face).join('')}${extra}</div>`;
+    const belt = b => b ? `<img class="belt" src="images/championships/${b}.png" alt="Title belt" loading="lazy">` : '';
+    const rateClass = r => r >= 9 ? '' : r >= 8 ? 'r8' : 'r7';
+
+    const sideName = (names, team) => team ? statsLink(team) : names.map(statsLink).join(' &amp; ');
+    const side = (names, team) => `<div class="side">${faces(names)}<div class="win">${sideName(names, team)}</div></div>`;
+
+    function matchHtml(m) {
+        return `<div class="vs">${side(m.a, m.an)}<div class="score ${rateClass(m.r)}">${m.r}</div>${side(m.b, m.bn)}</div>
+            <p class="when"><a href="${m.show}">${esc(m.when)}</a>${m.stake ? `<br><span class="stake">${esc(m.stake)}</span>` : ''}</p>`;
+    }
+    const matchRow = m => `<li><span>${esc(m.an || m.a.join(' & '))} vs ${esc(m.bn || m.b.join(' & '))}<small><a href="${m.show}">${esc(m.when)}</a></small></span><b class="${rateClass(m.r)}">${m.r}</b></li>`;
+
+    function topTable(t) {
+        const name = (r, i) => t.links ? `<a href="${t.links[i]}">${esc(r[0])}</a>` : t.plain ? esc(r[0]) : statsLink(r[0]);
+        return `<table><tr><th>&nbsp;</th>${t.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>
+            ${t.rows.map((r, i) => `<tr${i ? '' : ' class="first"'}><td>${name(r, i)}</td>${r.slice(1).map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+    }
+
+    function awardHtml(a) {
+        const body = a.match ? matchHtml(a.match) : `
+            ${faces(a.who, belt(a.belt))}
+            <div class="win">${a.link ? `<a href="${a.link}">${esc(a.winner)}</a>` : statsLink(a.winner)}</div>
+            <div class="stats">${a.stats.map(s => `<div class="stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>`;
+        const more = a.list ? `<details><summary>Next best</summary><ul class="list">${a.list.map(matchRow).join('')}</ul></details>`
+            : a.top ? `<details><summary>See the top ${a.top.rows.length}</summary>${topTable(a.top)}</details>`
+            : a.more ? `<a class="more" href="${a.more[0]}">${esc(a.more[1])} →</a>` : '';
+        return `<article class="award${a.hero ? ' hero' : ''}${a.calm ? ' calm' : ''}" id="${a.id}">
+            <h3>${esc(a.name)}</h3><div class="in">${body}${a.note ? `<p class="note">${esc(a.note)}</p>` : ''}</div>${more}</article>`;
+    }
+
+    function spotlightHtml(s) {
+        const max = s.bars[0][1];
+        return `<section id="spotlight"><h2>💎 AEW’s best ever?</h2><p class="sub">Mercedes Mone’s 2026, and how it compares with any woman in AEW history.</p>
+            <div class="panel"><div class="spot">${face(s.name)}<div><div class="win">${statsLink(s.name)}</div><div class="peak">${s.peak}</div><p>${esc(s.peakNote)}</p></div></div>
+            <div class="two"><div><h3>Her best matches of 2026</h3><table>${s.matches.map(m => `<tr><td>vs ${statsLink(m.b[0])}</td><td><a href="${m.show}">${esc(m.when)}</a></td><td><strong>${m.r}</strong></td></tr>`).join('')}</table></div>
+            <div><h3>Career AEW matches rated 8+</h3>${s.bars.map((b, i) => `<div class="bar${i ? '' : ' top'}"><span>${esc(b[0])}</span><i style="--w:${b[1] / max}">${b[1]}</i></div>`).join('')}<p class="note">${esc(s.foot)}</p></div></div></div></section>`;
+    }
+
+    // PPV average and all-match average by year
+    function lineChart(years) {
+        const W = 440, H = 240, L = 14, R = 14, T = 26, B = 30, lo = 6, hi = 8;
+        const x = i => L + 16 + i * (W - L - R - 32) / (years.length - 1), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+        const line = (k, c, up) => `<polyline points="${years.map((d, i) => `${x(i)},${y(d[k])}`).join(' ')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>` +
+            years.map((d, i) => `<circle cx="${x(i)}" cy="${y(d[k])}" r="4.5" fill="${c}"/><text x="${x(i)}" y="${y(d[k]) + (up ? -11 : 21)}" text-anchor="middle" font-size="15" fill="${c}">${d[k].toFixed(2)}</text>`).join('');
+        return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Average match rating by year. PPVs rose from ${years[0][1]} in ${years[0][0]} to ${years.at(-1)[1]} in ${years.at(-1)[0]}; all matches from ${years[0][2]} to ${years.at(-1)[2]}.">
+            ${line(1, '#ffd700', true)}${line(2, '#9aa3e0', false)}${years.map((d, i) => `<text x="${x(i)}" y="${H - 5}" text-anchor="middle" font-size="15" fill="#b8b8b8">${d[0]}</text>`).join('')}</svg>`;
+    }
+
+    function yearHtml(d) {
+        const max = Math.max(...d.years.map(y => y[3])), last = d.years.length - 1;
+        return `<section id="year"><h2>📈 The year in numbers</h2><p class="sub">AEW’s best year on the site so far, on every measure here.</p>
+            <div class="two"><div class="panel"><h3>Average match rating</h3><div class="legend"><span style="--k:#ffd700">PPVs</span><span style="--k:#9aa3e0">All matches</span></div>${lineChart(d.years)}</div>
+            <div class="panel"><h3>Matches rated 8+</h3><div class="cols">${d.years.map((y, i) => `<div class="col${i === last ? ' top' : ''}">${y[3]}<i style="--h:${y[3] / max}"></i>${y[0]}</div>`).join('')}</div></div></div>
+            <div class="two mt"><div class="panel"><h3>How the shows compared in ${d.year}</h3><table><tr><th>&nbsp;</th><th>Match average</th><th>Rated 8+</th><th>Show average</th></tr>${d.shows.map((r, i) => `<tr${i ? '' : ' class="first"'}>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>
+            <div class="panel"><h3>Ever-present: ranked in all 52 weeks</h3><div class="crew">${d.everPresent.map(n => `<a href="wrestler-stats.html?wrestler=${slug(n)}">${face(n)}${esc(n)}</a>`).join('')}</div></div></div></section>`;
+    }
+
+    function draw(d) {
+        photos = d.photos || {};
+        document.getElementById('yr').textContent = d.year;
+        const link = (id, t) => `<a href="#${id}">${t}</a>`;
+        const sec = s => `<section id="${s.id}"><h2>${s.icon} ${esc(s.title)}</h2><p class="sub">${esc(s.sub)}</p><div class="grid">${s.awards.map(awardHtml).join('')}</div></section>`;
+        const main = d.sections.filter(s => !s.extra), extra = d.sections.filter(s => s.extra);
+        document.getElementById('jump').innerHTML = main.map(s => link(s.id, `${s.icon} ${esc(s.title)}`)).join('') + link('spotlight', '💎 Mercedes Mone') + extra.map(s => link(s.id, `${s.icon} ${esc(s.title)}`)).join('') + link('year', '📈 The year');
+        document.getElementById('main').innerHTML = main.map(sec).join('') + spotlightHtml(d.spotlight) + extra.map(sec).join('') + yearHtml(d) +
+            `<div class="how"><p>${esc(d.weeks)}. ${esc(d.method)} Best-of-division lists show acts ranked for at least 10 weeks.</p><p>See the awards post on Instagram: <a href="https://www.instagram.com/elitewrestlerratings" target="_blank" rel="noopener">@elitewrestlerratings</a></p></div>`;
+
+        // Opened with a link to one award or section, e.g. awards.html#newcomer
+        const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) target.scrollIntoView();
+
+        // Light up the section being read
+        const links = [...document.querySelectorAll('.jump a')], bar = document.getElementById('jump');
+        const seen = new IntersectionObserver(es => es.forEach(e => {
+            if (!e.isIntersecting) return;
+            links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id));
+            const on = bar.querySelector('.on');
+            if (on && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: on.offsetLeft - 40 });
+        }), { rootMargin: '-20% 0px -75% 0px' });
+        document.querySelectorAll('main section').forEach(s => seen.observe(s));
+    }
+
+    fetch(`awards-${AWARDS_YEAR}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(draw)
+        .catch(() => { document.getElementById('main').innerHTML = '<p class="how">The awards couldn’t be loaded. Please refresh the page to try again.</p>'; });
+</script>
+</body>
+</html>
