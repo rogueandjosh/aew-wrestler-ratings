@@ -2382,6 +2382,24 @@
             padding: 0; margin: -1px; overflow: hidden;
             clip: rect(0 0 0 0); white-space: nowrap; border: 0;
         }
+        /* ===== ☰ menu ===== */
+        #otherMenuDropdown {
+            position: absolute; top: 100%; right: 0; z-index: 1001; margin-top: 5px; width: 250px; max-width: calc(100vw - 40px); overflow: hidden;
+            background: #1a1a2e; border: 2px solid #ffd700; border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,0.45); text-align: left;
+        }
+        #otherMenuDropdown a, #otherMenuDropdown .menu-group {
+            display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; margin: 0; padding: 11px 16px; border: 0; border-radius: 0;
+            background: none; color: #ffd700; font: inherit; font-size: 0.95em; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer;
+        }
+        #otherMenuDropdown .menu-group { border-top: 1px solid rgba(255,215,0,0.2); }
+        #otherMenuDropdown .menu-group::after { content: '▾'; margin-left: auto; }
+        #otherMenuDropdown .menu-group[aria-expanded="true"]::after { content: '▴'; }
+        #otherMenuDropdown .menu-group[aria-expanded="true"] { background: rgba(255,215,0,0.14); }
+        #otherMenuDropdown .menu-sub { background: rgba(255,215,0,0.06); }
+        #otherMenuDropdown .menu-sub[hidden] { display: none; }
+        #otherMenuDropdown .menu-sub a { min-height: 42px; padding: 9px 16px 9px 32px; font-size: 0.9em; }
+        #otherMenuDropdown a:hover, #otherMenuDropdown .menu-group:hover { background: rgba(255,215,0,0.2); }
+        #otherMenuDropdown svg { flex: none; width: 1.15em; height: 1.15em; margin-right: -4px; }
         /* ===== Phone spacing: one even 20px gap between sections =====
            (header, analysis, tabs, table, dropped out, search, totals, about).
            Pairs that belong together stay closer: view tabs + division buttons (12px),
@@ -2415,66 +2433,33 @@
 
             <!-- Hamburger menu in top-right corner -->
             <div style="position: absolute; top: 15px; right: 15px; z-index: 1000;">
-                <button id="otherMenuBtn" style="padding: 10px; background: rgba(255, 255, 255, 0.1); border: 2px solid #ffd700; border-radius: 5px; color: #ffd700; cursor: pointer; font-size: 1.5em; line-height: 1; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;">
+                <button id="otherMenuBtn" aria-label="Menu" aria-expanded="false" aria-controls="otherMenuDropdown" style="padding: 10px; background: rgba(255, 255, 255, 0.1); border: 2px solid #ffd700; border-radius: 5px; color: #ffd700; cursor: pointer; font-size: 1.5em; line-height: 1; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;">
                     ☰
                 </button>
-                <div id="otherMenuDropdown" style="display: none; position: absolute; top: 100%; right: 0; margin-top: 5px; background: #1a1a2e; border: 2px solid #ffd700; border-radius: 5px; min-width: 180px; z-index: 1001; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
-                    <a href="#about" style="display: block; padding: 12px 16px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.95em;">
-                        ℹ️ About
-                    </a>
-                    <a href="championships.html" style="display: block; padding: 12px 16px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.95em;">
-                        🏆 Championships
-                    </a>
-                    <a href="awards.html" style="display: block; padding: 12px 16px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.95em;">
-                        🏅 EWR Awards 2026
-                    </a>
-                    <a href="best-match-of-the-week.html" style="display: block; padding: 12px 16px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.95em;">
-                        ⭐ Best Match of the Week
-                    </a>
-                    <a href="shows.html" style="display: block; padding: 12px 16px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.95em;">
-                        📺 Show Statistics
-                    </a>
-                    <a href="videos.html" style="display: block; padding: 12px 16px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.95em;">
-                        📹 Videos
-                    </a>
-                    <a href="wrestler-compare.html" style="display: block; padding: 12px 16px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.95em;">
-                        🥊 Compare Wrestlers
-                    </a>
-                    <a href="wrestler-search.html" style="display: block; padding: 12px 16px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.95em;">
-                        🔍 Wrestler Search
-                    </a>
-                    <a href="updates.html" style="display: block; padding: 12px 16px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.95em;">
-                        📋 Updates 
-                    </a>
-                    <a href="#contactSubmenu" role="button" aria-expanded="false" aria-controls="contactSubmenu" onclick="toggleContactSubmenu(event)" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.95em; border-top: 1px solid rgba(255,215,0,0.2);">
-                        <span>📞 Contact</span><span id="contactSubmenuArrow">▾</span>
-                    </a>
-                    <div id="contactSubmenu" style="display: none; background: rgba(255,215,0,0.06);">
-                        <a href="https://www.instagram.com/elitewrestlerratings" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; gap: 8px; padding: 10px 16px 10px 32px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.88em; white-space: nowrap;">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" style="flex-shrink: 0;">
-                                <defs>
-                                    <radialGradient id="igGradMenu" cx="30%" cy="107%" r="150%">
-                                        <stop offset="0%" stop-color="#fdf497"/>
-                                        <stop offset="5%" stop-color="#fdf497"/>
-                                        <stop offset="45%" stop-color="#fd5949"/>
-                                        <stop offset="60%" stop-color="#d6249f"/>
-                                        <stop offset="90%" stop-color="#285AEB"/>
-                                    </radialGradient>
-                                </defs>
-                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="url(#igGradMenu)"/>
-                                <circle cx="12" cy="12" r="4" fill="none" stroke="white" stroke-width="2"/>
-                                <circle cx="17.5" cy="6.5" r="1" fill="white"/>
-                            </svg>
-                            <span>@elitewrestlerratings</span>
-                        </a>
-                        <a href="mailto:contact@elitewrestlerratings.com" style="display: flex; align-items: center; gap: 8px; padding: 10px 16px 10px 32px; color: #ffd700; text-decoration: none; transition: all 0.3s; font-size: 0.88em; white-space: nowrap;">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
-                                <rect x="2" y="4" width="20" height="16" rx="2"/>
-                                <polyline points="2,4 12,13 22,4"/>
-                            </svg>
-                            <span>contact@elitewrestlerratings.com</span>
-                        </a>
+                <!-- To add a page: put its link in the group it belongs to. A link outside the groups always shows. -->
+                <nav id="otherMenuDropdown" aria-label="Site menu" style="display: none;">
+                    <a href="awards.html">🏅 EWR Awards 2026</a>
+                    <button type="button" class="menu-group" aria-expanded="false" aria-controls="menuWrestlers">🤼 Wrestlers</button>
+                    <div class="menu-sub" id="menuWrestlers" hidden>
+                        <a href="wrestler-search.html">🔍 Wrestler Search</a>
+                        <a href="wrestler-compare.html">🥊 Compare Wrestlers</a>
                     </div>
+                    <button type="button" class="menu-group" aria-expanded="false" aria-controls="menuShows">📺 Shows &amp; Titles</button>
+                    <div class="menu-sub" id="menuShows" hidden>
+                        <a href="shows.html">📊 Show Statistics</a>
+                        <a href="best-match-of-the-week.html">⭐ Best Match of the Week</a>
+                        <a href="championships.html">🏆 Championships</a>
+                    </div>
+                    <button type="button" class="menu-group" aria-expanded="false" aria-controls="menuSite">ℹ️ About EWR</button>
+                    <div class="menu-sub" id="menuSite" hidden>
+                        <a href="#about">📖 How It Works</a>
+                        <a href="updates.html">📋 Updates</a>
+                        <a href="videos.html">📹 Videos</a>
+                        <a href="https://www.instagram.com/elitewrestlerratings" target="_blank" rel="noopener noreferrer"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" style="flex-shrink: 0;"><defs><radialGradient id="igGradMenu" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#fdf497"/><stop offset="5%" stop-color="#fdf497"/><stop offset="45%" stop-color="#fd5949"/><stop offset="60%" stop-color="#d6249f"/><stop offset="90%" stop-color="#285AEB"/></radialGradient></defs><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="url(#igGradMenu)"/><circle cx="12" cy="12" r="4" fill="none" stroke="white" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1" fill="white"/></svg> Instagram</a>
+                        <a href="mailto:contact@elitewrestlerratings.com"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg> Email us</a>
+                    </div>
+                </nav>
+            </div>
                 </div>
             </div>
             
@@ -8461,40 +8446,20 @@ document.addEventListener('click', function(e) {
     </script>
 
     <script>
-    // Dropdown menu toggle for Other button
-    document.getElementById('otherMenuBtn').addEventListener('click', function(e) {
-        e.stopPropagation();
-        const dropdown = document.getElementById('otherMenuDropdown');
-        dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
-    });
-
-    document.addEventListener('click', function() {
-        document.getElementById('otherMenuDropdown').style.display = 'none';
-        // Reset the Contact submenu so it's collapsed next time the menu opens
-        const submenu = document.getElementById('contactSubmenu');
-        const arrow = document.getElementById('contactSubmenuArrow');
-        if (submenu) submenu.style.display = 'none';
-        if (arrow) arrow.textContent = '▾';
-    });
-
-    function toggleContactSubmenu(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        const submenu = document.getElementById('contactSubmenu');
-        const arrow = document.getElementById('contactSubmenuArrow');
-        const isOpen = submenu.style.display === 'block';
-        submenu.style.display = isOpen ? 'none' : 'block';
-        arrow.textContent = isOpen ? '▾' : '▴';
-        e.currentTarget.setAttribute('aria-expanded', String(!isOpen));
-    }
-
-    document.querySelector('#otherMenuDropdown a').addEventListener('mouseenter', function() {
-        this.style.background = 'rgba(255, 215, 0, 0.2)';
-    });
-
-    document.querySelector('#otherMenuDropdown a').addEventListener('mouseleave', function() {
-        this.style.background = 'transparent';
-    });
+    // ☰ menu: one group open at a time, all closed again when the menu closes
+    (function () {
+        const btn = document.getElementById('otherMenuBtn'), menu = document.getElementById('otherMenuDropdown');
+        const groups = [...menu.querySelectorAll('.menu-group')];
+        const openGroup = g => groups.forEach(x => {
+            x.setAttribute('aria-expanded', String(x === g));
+            document.getElementById(x.getAttribute('aria-controls')).hidden = x !== g;
+        });
+        const show = on => { menu.style.display = on ? 'block' : 'none'; btn.setAttribute('aria-expanded', String(on)); if (!on) openGroup(null); };
+        btn.addEventListener('click', e => { e.stopPropagation(); show(menu.style.display === 'none'); });
+        groups.forEach(g => g.addEventListener('click', e => { e.stopPropagation(); openGroup(g.getAttribute('aria-expanded') === 'true' ? null : g); }));
+        document.addEventListener('click', () => show(false));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.style.display !== 'none') { show(false); btn.focus(); } });
+    })();
     </script>
 
     <div style="text-align: center; margin: 30px 0 10px;">
