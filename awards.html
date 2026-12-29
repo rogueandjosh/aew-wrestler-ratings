@@ -173,6 +173,7 @@
         .list .head { padding: 8px 16px 6px; font-size: 0.86em; font-weight: 700; color: var(--muted); border-top: 0; }
         .list small { display: block; font-size: 0.9em; color: var(--muted); }
         .list b { flex: none; align-self: center; font-family: var(--big); font-size: 1.4em; line-height: 1.1; color: #4ade80; }
+        .list .head + li { background: rgba(255, 215, 0, 0.1); font-weight: 900; color: #fff; }
         .list b.r8 { color: #a3e635; } .list b.r7 { color: #d4e157; }
 
         .hero { flex-basis: 100%; border: 2px solid var(--gold); }
@@ -323,7 +324,7 @@
             <div class="win">${a.link ? `<a href="${a.link}">${esc(a.winner)}</a>` : statsLink(a.winner)}</div>
             <div class="stats">${a.stats.map(s => `<div class="stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>`;
         const who = a.who || [...a.match.a, ...a.match.b];
-        const more = a.list ? `<details><summary><span>Next best</span></summary><ul class="list"><li class="head"><span>Match</span><span>Match rating</span></li>${a.list.map(matchRow).join('')}</ul></details>`
+        const more = a.list ? `<details><summary><span>See the top ${a.list.length + 1}</span></summary><ul class="list"><li class="head"><span>Match</span><span>Match rating</span></li>${[a.match, ...a.list].map(matchRow).join('')}</ul></details>`
             : a.top ? `<details><summary><span>See the top ${a.top.rows.length}</span></summary>${topTable(a.top)}</details>`
             : a.more ? `<a class="more" href="${a.more[0]}">${esc(a.more[1])} →</a>` : '';
         return `<article class="award${a.hero ? ' hero' : ''}${a.calm ? ' calm' : ''}" id="${a.id}">
