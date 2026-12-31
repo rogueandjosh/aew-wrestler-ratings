@@ -3629,15 +3629,22 @@
         // entirely when the total number of people exceeds OTD_MAX_PHOTOS.
         function buildPhotoRowFromDetails(details) {
             if (!details.competitors || !Array.isArray(details.competitors) || details.competitors.length === 0) return '';
+            const pairs = details.otdPairs || {};
             const peopleCount = details.competitors.reduce((sum, c) => {
-                const members = getTeamMemberNames(c);
+                const members = pairs[c] || getTeamMemberNames(c);
                 return sum + (members ? members.length : 1);
             }, 0);
             if (peopleCount > OTD_MAX_PHOTOS) return '';
 
             // Belts now live in the title badge under the show badge (buildTitleBadge),
             // so the divider is always a plain "vs". 7+ people get smaller photos.
-            const sides = details.competitors.map(c => `<div class="otd-photo-side" style="display:flex;gap:4px;">${buildCompetitorPhotos(c)}</div>`);
+            const sides = details.competitors.map(c => {
+                // Unrecorded pair: each photo links to that wrestler's own page
+                const photos = pairs[c]
+                    ? pairs[c].map(m => buildPhotoTag(m, createSlug(resolveCurrentName(m)))).join('')
+                    : buildCompetitorPhotos(c);
+                return `<div class="otd-photo-side" style="display:flex;gap:4px;">${photos}</div>`;
+            });
             const divider = `<span class="otd-photo-vs">vs</span>`;
             const sizeClass = (peopleCount > 6 ? ' many' : '') + (peopleCount > 4 ? ' wide' : '') + (details.competitors.length > 2 ? ' multi' : '');
 
@@ -3746,7 +3753,10 @@
             if (details.event) rows.push(['Show', formatShowName(details)]);
             if (details.competitors && details.competitors.length > 0) {
                 
-                rows.push(['Wrestlers', details.competitors.map(c => hyperlinkCompetitor(c, otdWeekLabelFromDate(details.date))).join(' vs. ')]);
+                const pairs = details.otdPairs || {};
+                rows.push(['Wrestlers', details.competitors.map(c => pairs[c]
+                    ? otdPairLabel(pairs[c], otdLinkWrestler)
+                    : hyperlinkCompetitor(c, otdWeekLabelFromDate(details.date))).join(' vs. ')]);
                 const compare = getCompareLink(details);
                 if (compare) rows.push(['Compare', `<a class="otd-wrestler-link" href="${compare.url}">🥊 ${compare.label}</a>`]);
             }
@@ -3809,6 +3819,75 @@
                 if (resolved !== competitorName && teams[resolved]) members = resolveTeamMembers(resolved, teams);
             }
             return members ? members.map(m => resolveCurrentName(m)) : null;
+        }
+
+        // ---- 2-on-2 tags without recorded teams ----
+        // The On This Day files only group a tag match into teams when the team is officially
+        // recorded (e.g. women's tags before Oct 2025), so those come through as four separate
+        // names. For display, a "Tag Team" match with four individuals is split into two pairs:
+        // a recorded two-person team among the four is used first (shown by its team name),
+        // otherwise card order (1st & 2nd vs 3rd & 4th). Unrecorded pairs read
+        // "Surname & Surname", alphabetical, each surname linking to that wrestler's page.
+        function otdSurname(name) {
+            let words = String(name).trim().split(/\s+/);
+            if (words.length > 1 && /^the$/i.test(words[0])) words = words.slice(1);          // The Bunny → Bunny
+            if (words.length > 2 && /^[A-Z]{1,3}$/.test(words[words.length - 1])) words.pop(); // Anna Jay AS → Jay
+            return words[words.length - 1];
+        }
+
+        function otdPairTagSides(details) {
+            const list = details.competitors || [];
+            if (details.matchType !== 'Tag Team' || list.length !== 4) return details;
+            if (list.some(c => getTeamMemberNames(c))) return details;
+
+            const norm = n => resolveCurrentName(String(n)).trim().toLowerCase();
+            const listed = list.map(norm);
+            let pairA = null;
+            const teams = (teamMembersData && teamMembersData.teams) || {};
+            for (const [teamName, members] of Object.entries(teams)) {
+                if (!Array.isArray(members) || members.length !== 2) continue;
+                const idx = members.map(m => listed.indexOf(norm(m)));
+                if (idx.every(i => i >= 0) && idx[0] !== idx[1]) { pairA = { team: teamName, idx }; break; }
+            }
+            const firstIdx = pairA ? pairA.idx : [0, 1];
+            const restIdx = [0, 1, 2, 3].filter(i => !firstIdx.includes(i));
+
+            // Any other recorded team for the second pair gets its name too
+            const teamFor = idx => {
+                const pair = idx.map(i => listed[i]);
+                const hit = Object.entries(teams).find(([, m]) =>
+                    Array.isArray(m) && m.length === 2 && m.every(x => pair.includes(norm(x))));
+                return hit ? hit[0] : null;
+            };
+
+            const pairs = {};
+            const sides = [firstIdx, restIdx].map((idx, n) => {
+                const team = (n === 0 && pairA) ? pairA.team : teamFor(idx);
+                if (team) return team;
+                const members = idx.map(i => list[i]).sort((a, b) =>
+                    otdSurname(a).localeCompare(otdSurname(b)) || String(a).localeCompare(String(b)));
+                const label = otdPairLabel(members).replace(/&amp;/g, '&');
+                pairs[label] = members;
+                return label;
+            });
+            return { ...details, competitors: sides, otdPairs: pairs };
+        }
+
+        // "Conti & Jay"; same surname (twins) → "Charlette & Robyn Renegade". link(name, text)
+        // wraps each wrestler's part (used for the Wrestlers row); without it, plain text.
+        function otdPairLabel(members, link) {
+            const wrap = link || ((m, t) => t);
+            const [a, b] = members;
+            if (otdSurname(a) === otdSurname(b) && String(a).trim().split(/\s+/).length > 1 && String(b).trim().split(/\s+/).length > 1) {
+                const first = n => String(n).trim().split(/\s+/)[0];
+                return `${wrap(a, first(a))} &amp; ${wrap(b, first(b))} ${otdSurname(a)}`;
+            }
+            return `${wrap(a, otdSurname(a))} &amp; ${wrap(b, otdSurname(b))}`;
+        }
+
+        function otdLinkWrestler(name, text) {
+            const slug = createSlug(resolveCurrentName(name));
+            return `<a href="wrestler-stats.html?wrestler=${slug}" class="otd-wrestler-link">${text}</a>`;
         }
 
         // Returns a reason string if a match's competitor list can't be shown reliably,
@@ -4116,7 +4195,7 @@
             const picked = otdState.matches[otdState.index];
             if (!container || !picked) return;
 
-            const details = picked.details;
+            const details = otdPairTagSides(picked.details);
             const badges = buildShowBadgesFromDetails(details);
             const photoRow = buildPhotoRowFromDetails(details);
             const table = buildMatchTable(details);
