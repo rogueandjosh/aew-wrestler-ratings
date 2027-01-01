@@ -2,7 +2,8 @@
 //   shows        "YYYY-MM-DD|Event" → [venue, showRating, weekLabel]
 //                venue from each match's `location` (Data column BG, in the wrestler stats export),
 //                falling back to the On This Day files; show rating from the On This Day files
-//                (any match on a show gives the whole show); week label from the archive's date ranges
+//                (any match on a show gives the whole show; a rating from the last build is kept if the
+//                show drops out of those files); week label from the archive's date ranges
 //   titles       match id → championship name (joined from championship-matches.json by year,
 //                rating and competitors)
 //   bestMatches  match ids that won Best Match of the Week (best-match-archive)
@@ -97,6 +98,11 @@ export async function main() {
         }
     }
 
+    // Show ratings from the last build. On This Day files only hold a few matches a day, so
+    // when one is replaced a show can drop out of them; keep its rating rather than losing it.
+    let prevShows = {};
+    try { prevShows = (await readJson(OUT_FILE)).shows || {}; } catch (e) { /* first build */ }
+
     const shows = {};
     for (const [id, m] of matches) {
         const key = showKey(m);
@@ -105,6 +111,12 @@ export async function main() {
         if (!s[0] && venueById.has(id)) s[0] = venueById.get(id);   // otherwise from the On This Day files
         if (s[1] === null && showRatingById.has(id)) s[1] = showRatingById.get(id);
     }
+    let kept = 0;
+    for (const [key, s] of Object.entries(shows)) {
+        const prev = prevShows[key];
+        if (s[1] === null && prev && typeof prev[1] === 'number') { s[1] = prev[1]; kept++; }
+    }
+    if (kept) console.log(`Kept ${kept} show ratings from the last build (no longer in the On This Day files)`);
 
     // Championship names: match championship-matches.json rows to match ids
     const titles = {};
