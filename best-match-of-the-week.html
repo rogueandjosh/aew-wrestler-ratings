@@ -279,11 +279,11 @@
         /* ===== ARCHIVE ===== */
         /* Filters: years (shared picker), then the tick-list boxes, then search */
         .bm-filter-grid { margin-bottom: 14px; }
-        .lb-filter-grid { max-width: 320px; margin-bottom: 18px; }
+        .lb-filter-grid { max-width: 660px; margin-bottom: 18px; }
         @media (min-width: 769px) {
-            .lb-top-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: end; margin-bottom: 18px; }
+            .lb-top-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: end; margin-bottom: 18px; }
             .lb-top-row > .filters-row, .lb-top-row > .lb-filter-grid { margin: 0; max-width: none; }
-            .lb-top-row .lb-filter-grid { grid-template-columns: 1fr; }
+            .lb-top-row > .lb-filter-grid { grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
         }
         /* Search sits in the grid as the last box, same height as the others */
         .bm-search { gap: 0; }
@@ -590,14 +590,14 @@
                 <p>Each week, every match from that week's shows is compared by its Cagematch.net community rating — the highest-rated match becomes that week's <strong style="color:#ffd700;">Best Match of the Week</strong>.</p>
                 <p>You'll also see this indicated with a gold <strong style="color:#ffd700; font-size:1.2em;">*</strong> next to the relevant wrestler(s) or team(s) on the <a href="/">main rankings pages</a> — click it for a quick popup with the match details. And on the <strong>All Wrestler Statistics</strong> view, the <strong style="color:#ffd700;">⭐</strong> column shows a running total of how many times each wrestler or team has featured in a Best Match, cumulative up to whichever week you have selected.</p>
                 <p>In the <strong>Archive</strong>, tap a week to open the rankings for that week on the main page (on that match's division), or tap a wrestler's name to open their stats.</p>
-                <p>The <strong>Leaderboard</strong> tab only includes wrestlers and teams with 2 or more Best Match appearances, to keep the list focused on genuinely repeat performers rather than one-off entries.</p>
+                <p>The <strong>Leaderboard</strong> tab only includes wrestlers and teams with 2 or more Best Match appearances, to keep the list focused on genuinely repeat performers rather than one-off entries. Pick one or more years to see who led the way in them.</p>
             </div>
         </div>
 
         <div id="leaderboardTab" style="display: none;">
             <div class="section-card">
-                <div class="section-title tt" data-tt="Only wrestlers and teams with 2 or more Best Match appearances are shown.">Top Wrestlers &amp; Teams by Best Match Appearances</div>
-                <!-- Laptop: Search and Division side by side, equal widths (phones: stacked as before) -->
+                <div class="section-title tt" data-tt="Only wrestlers and teams with 2 or more Best Match appearances in the years and divisions picked are shown (or 1, if nobody has 2 yet).">Top Wrestlers &amp; Teams by Best Match Appearances</div>
+                <!-- Laptop: Search, Year and Division side by side, equal widths (phones: Search, then Year and Division) -->
                 <div class="lb-top-row">
                 <div class="filters-row">
                     <div class="filter-item" style="flex: 1; min-width: 200px;">
@@ -608,7 +608,12 @@
                         </div>
                     </div>
                 </div>
-                <div class="match-filters-grid bm-filter-grid lb-filter-grid">
+                <div class="match-filters-grid bm-filter-grid lb-filter-grid" id="lbFilterGrid">
+                        <div class="match-filter-group" id="lbYearGroup">
+                            <div class="match-filter-group-title tt" data-tt="All years by default. Untick All, then tick one year — or several to combine them.">Year</div>
+                            <button type="button" class="match-filter-toggle" id="lbYearToggle" aria-expanded="false" aria-controls="lbYearOptions"><span class="toggle-text">All</span><span class="toggle-arrow" aria-hidden="true">▼</span></button>
+                            <div class="match-filter-options" id="lbYearOptions"></div>
+                        </div>
                         <div class="match-filter-group" id="lbDivisionGroup">
                             <div class="match-filter-group-title tt" data-tt="Tick one or more divisions to narrow the leaderboard.">Division</div>
                             <button type="button" class="match-filter-toggle" id="lbDivisionToggle" aria-expanded="false" aria-controls="lbDivisionOptions"><span class="toggle-text">All</span><span class="toggle-arrow" aria-hidden="true">▼</span></button>
@@ -1111,6 +1116,7 @@
         // ---------------------------------------------------------------
         const archiveFacets = {};          // format / stip / stakes / division → FilterUI box
         let lbDivisionFacet = null;
+        let lbYearFacet = null;
 
         const ARCHIVE_FACET_FNS = {
             year: e => (e.date || '').slice(0, 4),
@@ -1156,13 +1162,19 @@
             FilterUI.setupDropdowns(Object.values(ARCHIVE_FACET_GROUPS).map(id => document.getElementById(id)));
             FilterUI.markColumns(document.getElementById('archiveFilterGrid'));
 
-            // Leaderboard: Division box (several can be ticked)
+            // Leaderboard: Year and Division boxes (several can be ticked in each)
+            lbYearFacet = FilterUI.checkboxFacet(document.getElementById('lbYearGroup'), {
+                options: options.year,
+                showTotal: false,
+                onChange: onLeaderboardYearChanged
+            });
             lbDivisionFacet = FilterUI.checkboxFacet(document.getElementById('lbDivisionGroup'), {
                 options: ALL_DIVISIONS.map(d => ({ value: d, label: getDivisionDisplayLabel(d) })),
                 showTotal: false,
                 onChange: () => renderLeaderboard()
             });
-            FilterUI.setupDropdowns([document.getElementById('lbDivisionGroup')]);
+            FilterUI.setupDropdowns(['lbYearGroup', 'lbDivisionGroup'].map(id => document.getElementById(id)));
+            FilterUI.markColumns(document.getElementById('lbFilterGrid'));
         }
 
         function onArchiveFiltersChanged() {
@@ -1464,7 +1476,45 @@
             updateArchiveScrollHint();
         }
 
+        // ----- Leaderboard years -----
+        // The weekly rosters only hold career match totals, so matches per year come from
+        // show-matches.json (every wrestler's and team's matches in one file). Downloaded
+        // the first time a year is picked.
+        let yearMatchesByName = null;      // name → { '2026': Set of match ids, … }
+        let yearMatchesPromise = null;
+        function ensureYearMatchesLoaded() {
+            if (yearMatchesPromise) return yearMatchesPromise;
+            yearMatchesPromise = fetch('show-matches.json')
+                .then(r => { if (!r.ok) throw new Error(`show-matches.json ${r.status}`); return r.json(); })
+                .then(data => {
+                    const byName = {};
+                    data.wrestlers.forEach(([nameIdx, , division, , , apps]) => {
+                        const fullName = data.names[nameIdx];
+                        const key = division === 'mens' || division === 'womens'
+                            ? getCanonicalName(fullName, nameChangesData?.changes || []) : fullName;
+                        const years = byName[key] = byName[key] || {};
+                        (apps || []).forEach(([matchIdx]) => {
+                            const [id, date] = data.matches[matchIdx];
+                            const y = (date || '').slice(0, 4);
+                            (years[y] = years[y] || new Set()).add(id);
+                        });
+                    });
+                    yearMatchesByName = byName;
+                })
+                .catch(error => {
+                    console.error('Failed to load matches per year:', error);
+                    yearMatchesPromise = null;     // Matches and % show N/A; tries again next time
+                });
+            return yearMatchesPromise;
+        }
+
+        async function onLeaderboardYearChanged() {
+            if (lbYearFacet.selected) await ensureYearMatchesLoaded();
+            if (window.weekRosterArray) renderLeaderboard();
+        }
+
         function renderLeaderboard() {
+            const selectedYears = lbYearFacet ? lbYearFacet.selected : null;   // null = all years
             const selectedDivisions = lbDivisionFacet && lbDivisionFacet.selected ? [...lbDivisionFacet.selected] : null;
             const divKeyToLabel = {
                 mens: "Men's",
@@ -1482,7 +1532,9 @@
 
             weekRosterArray.forEach(weekData => {
                 const weekLabel = weekData.currentWeek;
-                const weekBestMatch = bestMatchByWeekLabel[weekLabel];
+                let weekBestMatch = bestMatchByWeekLabel[weekLabel];
+                // Year = the match's own date, same as the Archive tab
+                if (selectedYears && weekBestMatch && !selectedYears.has(ARCHIVE_FACET_FNS.year(weekBestMatch))) weekBestMatch = null;
 
                 ['mens', 'womens', 'menstag', 'womenstag', 'trios'].forEach(divKey => {
                     const divisionLabel = divKeyToLabel[divKey];
@@ -1517,10 +1569,17 @@
                 });
             });
 
+            // 2+ appearances, or 1+ when nobody in the selection has 2 yet (e.g. early in a new year)
+            const minCount = Object.values(counts).some(c => c >= 2) ? 2 : 1;
+            const matchesInYears = name => {
+                const years = yearMatchesByName && yearMatchesByName[name];
+                return years ? [...selectedYears].reduce((sum, y) => sum + (years[y] ? years[y].size : 0), 0) : 0;
+            };
+
             leaderboardRows = Object.entries(counts)
-                .filter(([name, count]) => count >= 2)
+                .filter(([name, count]) => count >= minCount)
                 .map(([name, count]) => {
-                const totalMatches = totalMatchesByName[name] || null;
+                const totalMatches = (selectedYears ? matchesInYears(name) : totalMatchesByName[name]) || null;
                 const percentage = totalMatches ? (count / totalMatches * 100) : null;
 
                 // Team entries (2-3 members) get the faction/stable name where
@@ -1568,8 +1627,8 @@
                 photo: `<th class="col-photo" aria-label="Photo"></th>`,
                 name: `<th tabindex="0" data-key-click class="sortable tt col-name" onclick="sortLeaderboard('name')" data-tt="Tap a name to open their wrestler stats.">Name</th>`,
                 divisions: `<th tabindex="0" data-key-click class="sortable tt col-divisions" onclick="sortLeaderboard('divisions')" data-tt="Every division this wrestler or team has earned a Best Match credit in.">Division</th>`,
-                count: `<th tabindex="0" data-key-click class="sortable tt col-count" onclick="sortLeaderboard('count')" data-tt="Total number of times this wrestler or team has featured in that week's Best Match of the Week. Only those with 2 or more appearances are shown here.">⭐</th>`,
-                totalMatches: `<th tabindex="0" data-key-click class="sortable tt col-total-matches" onclick="sortLeaderboard('totalMatches')" data-tt="Total career matches for this wrestler or team, across all divisions.">Matches</th>`,
+                count: `<th tabindex="0" data-key-click class="sortable tt col-count" onclick="sortLeaderboard('count')" data-tt="Total number of times this wrestler or team has featured in that week's Best Match of the Week. Only those with 2 or more appearances are shown here (or 1, if nobody has 2 yet).">⭐</th>`,
+                totalMatches: `<th tabindex="0" data-key-click class="sortable tt col-total-matches" onclick="sortLeaderboard('totalMatches')" data-tt="${lbYearFacet && lbYearFacet.selected ? 'Matches for this wrestler or team in the years picked' : 'Total career matches for this wrestler or team'}, across all divisions.">Matches</th>`,
                 percentage: `<th tabindex="0" data-key-click class="sortable tt col-percentage" onclick="sortLeaderboard('percentage')" data-tt="Best Match Count divided by Total Matches — what share of their matches have been that week's best.">Best Match %</th>`
             };
 
