@@ -4646,22 +4646,14 @@
 
             const weekSelect = document.getElementById('weekSelect');
             const yearFilter = document.getElementById('yearFilter');
-            const monthFilter = document.getElementById('monthFilter');
 
             weekSelect.innerHTML = '<option value="current">Current Week</option>';
 
+            // The newest week counts too, so a new year is there from its very first week
             const years = new Set();
-            const months = new Set();
-
-            // Get weeks to show (skip first if it matches current)
-            const weeksToShow = skipFirstArchiveWeek ? archiveIndex.weeks.slice(1) : archiveIndex.weeks;
-
-            weeksToShow.forEach(week => {
+            archiveIndex.weeks.forEach(week => {
                 const match = week.week.match(/^(\w+)\s+'(\d{2})/);
-                if (match) {
-                    years.add(match[2]);
-                    months.add(match[1]);
-                }
+                if (match) years.add(match[2]);
             });
 
             const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
@@ -4669,13 +4661,7 @@
                 yearFilter.innerHTML += `<option value="${year}">20${year}</option>`;
             });
 
-            const monthOrder = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-            const sortedMonths = Array.from(months).sort((a, b) => monthOrder.indexOf(a) - monthOrder.indexOf(b));
-            sortedMonths.forEach(month => {
-                const fullName = monthNames[monthOrder.indexOf(month)];
-                monthFilter.innerHTML += `<option value="${month}">${fullName}</option>`;
-            });
+            updateMonthOptions('');
 
             // Archive weeks aren't listed here — the Week dropdown only lists a month's
             // weeks once Year and Month are chosen (see filterWeeks).
@@ -4683,8 +4669,38 @@
             relabelWeekSelectors();
         }
 
+        // Month list: only the months the chosen year has (every month when Year is "All").
+        // Keeps the picked month if that year has it, otherwise goes back to "All".
+        // Same behaviour as index.html.
+        function updateMonthOptions(selectedYear) {
+            const monthFilter = document.getElementById('monthFilter');
+            if (!archiveIndex || !archiveIndex.weeks) return;
+
+            const picked = monthFilter.value;
+            const months = new Set();
+            archiveIndex.weeks.forEach(week => {
+                const match = week.week.match(/^(\w+)\s+'(\d{2})/);
+                if (match && (!selectedYear || match[2] === selectedYear)) months.add(match[1]);
+            });
+
+            const monthOrder = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            monthFilter.innerHTML = '<option value="">All</option>' + monthOrder
+                .filter(month => months.has(month))
+                .map(month => `<option value="${month}">${monthNames[monthOrder.indexOf(month)]}</option>`).join('');
+            monthFilter.value = months.has(picked) ? picked : '';
+        }
+
+        // Set Year and Month together (the Month list is rebuilt for the new year first)
+        function setYearMonth(year, month) {
+            document.getElementById('yearFilter').value = year || '';
+            updateMonthOptions(year || '');
+            document.getElementById('monthFilter').value = month || '';
+        }
+
         function filterWeeks() {
             const yearFilter = document.getElementById('yearFilter').value;
+            updateMonthOptions(yearFilter);
             const monthFilter = document.getElementById('monthFilter').value;
             const weekSelect = document.getElementById('weekSelect');
 
@@ -4733,6 +4749,10 @@
                     selectArchiveWeek(oldestWeek);
                     loadSelectedWeek();
                 }
+            } else if (yearFilter || monthFilter) {
+                // Only the current week fits (the first week of a new year or month) - show it
+                weekSelect.value = 'current';
+                if (currentWeekSelection !== 'current') loadSelectedWeek();
             } else if (!yearFilter && !monthFilter) {
                 // Filters cleared - stay on current selection or default to current week
                 if (weekStillAvailable) {
@@ -4752,8 +4772,7 @@
             const match = week.week.match(/^(\w+)\s+'(\d{2})/);
             const wasNavigating = isNavigating;
             isNavigating = true;
-            document.getElementById('yearFilter').value = match ? match[2] : '';
-            document.getElementById('monthFilter').value = match ? match[1] : '';
+            setYearMonth(match && match[2], match && match[1]);
             filterWeeks();
             document.getElementById('weekSelect').value = `championship-archive/${week.file}`;
             isNavigating = wasNavigating;
@@ -4823,8 +4842,7 @@
                     const year = match ? match[2] : '';
                     const month = match ? match[1] : '';
 
-                    document.getElementById('yearFilter').value = year;
-                    document.getElementById('monthFilter').value = month;
+                    setYearMonth(year, month);
 
                     // Rebuild dropdown with new filter
                     filterWeeks();

@@ -826,16 +826,7 @@
                     <button type="button" class="year-mode-btn" data-mode="single" aria-pressed="false">Single</button>
                     <button type="button" class="year-mode-btn" data-mode="multi" aria-pressed="false">Multiple</button>
                 </div>
-                <div class="year-buttons">
-                    <button class="year-btn" data-year="2026">2026</button>
-                    <button class="year-btn" data-year="2025">2025</button>
-                    <button class="year-btn" data-year="2024">2024</button>
-                    <button class="year-btn" data-year="2023">2023</button>
-                    <button class="year-btn" data-year="2022">2022</button>
-                    <button class="year-btn" data-year="2021">2021</button>
-                    <button class="year-btn" data-year="2020">2020</button>
-                    <button class="year-btn" data-year="2019">2019</button>
-                </div>
+                <div class="year-buttons"></div><!-- filled by setupYearButtons() -->
             </div>
 
             <div class="stats-grid" id="statsGrid"></div>
@@ -1016,6 +1007,10 @@
             history.forEach(snap => {
                 const m = (snap.week || '').match(/^(\w{3})\s+['\u2019](\d{2})$/);
                 if (m && monthNum[m[1]]) snap.date = `20${m[2]}-${monthNum[m[1]]}-01`;
+                // "Jan '27 Week 1" starts on the last days of December and is dated
+                // 2026-12-31 — move it into January so it counts for the year it's named after
+                const jan = (snap.week || '').match(/^Jan\s+['\u2019](\d{2})\s+Week\s+1$/);
+                if (jan && (snap.date || '').startsWith(`20${jan[1] - 1}-12`)) snap.date = `20${jan[1]}-01-02`;
             });
         }
 
@@ -2438,8 +2433,12 @@ statusBadge.className = isCurrentlyActive ? 'status-badge status-active' : 'stat
         // Year filter: ALL | Single | Multiple, then the year buttons — the
         // shared picker in filter-ui.js (same as Best Match of the Week).
         function setupYearButtons() {
-            const available = [...document.querySelectorAll('.year-btn')]
-                .map(b => Number(b.dataset.year)).filter(y => wrestlerData.statsByYear[y]);
+            // One button per year this wrestler has matches in, newest first — read from
+            // their data, so a new year appears by itself
+            const available = Object.keys(wrestlerData.statsByYear || {})
+                .map(Number).filter(Boolean).sort((a, b) => b - a);
+            document.querySelector('.year-filter .year-buttons').innerHTML = available
+                .map(y => `<button type="button" class="year-btn" data-year="${y}">${y}</button>`).join('');
             // ?year=2025 or ?year=2021,2023,2025 (several years open in Multiple)
             const urlYears = (new URLSearchParams(window.location.search).get('year') || '').split(',').map(Number);
             const picker = FilterUI.yearPicker(document.querySelector('.year-filter'), {
@@ -3111,10 +3110,12 @@ statusBadge.className = isCurrentlyActive ? 'status-badge status-active' : 'stat
     });
     
     // Exclude current incomplete month to prevent phantom data points
+    // (kept when it's the only month there is, e.g. a new year picked in January)
     const now = new Date();
-    return monthlyData.filter(m => {
+    const finished = monthlyData.filter(m => {
         return !(m.year === now.getFullYear() && m.month === now.getMonth());
     });
+    return finished.length ? finished : monthlyData;
 } // ← This closes the function
 
         // Matches for the selected year only (ignores match filters) — the

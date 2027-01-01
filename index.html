@@ -4829,9 +4829,9 @@ let visibleColumns = {
                 
                 // Archive weeks are not listed here — the Week dropdown only lists a month's
                 // weeks once Year and Month are chosen (see filterWeeks). Just collect the
-                // years/months for the filter dropdowns, skipping the first if it duplicates current.
-                const weeksToShow = skipFirstArchiveWeek ? validWeeks.slice(1) : validWeeks;
-                weeksToShow.forEach(week => {
+                // years/months for the filter dropdowns. The newest week counts too, so a new
+                // year (or month) is there from its very first week.
+                validWeeks.forEach(week => {
                     // Extract year and month
                     const year = week.label.match(/'(\d+)/)?.[1];
                     const month = week.label.split(' ')[0];
@@ -5286,7 +5286,6 @@ let visibleColumns = {
         
         function filterWeeks() {
             const yearFilter = document.getElementById('yearFilter').value;
-            const monthFilter = document.getElementById('monthFilter').value;
             const weekSelect = document.getElementById('weekSelect');
             
             if (!archiveIndex) return;
@@ -5297,6 +5296,8 @@ let visibleColumns = {
                 updateMonthOptions(yearFilter);
                 lastYearFilter = yearFilter;
             }
+            // Read after the list is rebuilt: a month the new year doesn't have goes back to "All"
+            const monthFilter = document.getElementById('monthFilter').value;
             
             // Store current week selection before rebuilding
             const currentWeekSelection = weekSelect.value;
@@ -5347,6 +5348,10 @@ let visibleColumns = {
                     selectArchiveWeek(oldestWeek);
                     loadSelectedWeek(); // Load it!
                 }
+            } else if (yearFilter || monthFilter) {
+                // Only the current week fits (the first week of a new year or month) - show it
+                weekSelect.value = 'current';
+                if (currentWeekSelection !== 'current') loadSelectedWeek();
             } else if (weekStillAvailable && currentWeekSelection === 'current') {
                 // No filters active and was on current week - stay on current week
                 weekSelect.value = 'current';
@@ -5355,14 +5360,22 @@ let visibleColumns = {
             relabelWeekSelectors();
         }
         
+        // Set Year and Month together. The Month list only holds the chosen year's months,
+        // so it's rebuilt for the new year first (e.g. going back from Jan 2027 to Dec 2026).
+        function setYearMonth(year, month) {
+            document.getElementById('yearFilter').value = year || '';
+            updateMonthOptions(year || '');
+            lastYearFilter = year || '';
+            document.getElementById('monthFilter').value = month || '';
+        }
+
         // Point Year / Month / Week at one archived week (Year and Month set to match,
         // so the Week list holds that month's weeks). Does not load it — callers do.
         function selectArchiveWeek(week) {
             const weekSelect = document.getElementById('weekSelect');
             const wasNavigating = isNavigating;
             isNavigating = true;
-            document.getElementById('yearFilter').value = week.label.match(/'(\d+)/)?.[1] || '';
-            document.getElementById('monthFilter').value = week.label.split(' ')[0] || '';
+            setYearMonth(week.label.match(/'(\d+)/)?.[1], week.label.split(' ')[0]);
             filterWeeks();
             weekSelect.value = `archive/${week.filename}`;
             isNavigating = wasNavigating;
@@ -5377,10 +5390,9 @@ let visibleColumns = {
             // Store current month selection before rebuilding
             const currentMonthSelection = monthFilter.value;
     
-            // Get all unique year+month combinations for the selected year, respecting the skip
-            const weeksSource = skipFirstArchiveWeek ? getValidArchiveWeeks().slice(1) : getValidArchiveWeeks();
+            // Get all unique year+month combinations for the selected year (newest week included)
             const availableMonths = new Set();
-            weeksSource.forEach(week => {
+            getValidArchiveWeeks().forEach(week => {
                 const parts = week.label.match(/^(\w+) .*'(\d+)/);
                 if (parts) {
                     const month = parts[1];
@@ -5435,8 +5447,7 @@ let visibleColumns = {
             isNavigating = true;
             
             // Update filters
-            document.getElementById('yearFilter').value = year || '';
-            document.getElementById('monthFilter').value = month || '';
+            setYearMonth(year, month);
             
             // Filter weeks to populate dropdown
             filterWeeks();
@@ -5461,8 +5472,7 @@ let visibleColumns = {
             const month = firstWeek.label.split(' ')[0];
 
             isNavigating = true;
-            document.getElementById('yearFilter').value = year || '';
-            document.getElementById('monthFilter').value = month || '';
+            setYearMonth(year, month);
             filterWeeks();
             document.getElementById('weekSelect').value = `archive/${firstWeek.filename}`;
             isNavigating = false;
@@ -5510,8 +5520,7 @@ let visibleColumns = {
                     const year = week.label.match(/'(\d+)/)?.[1];
                     const month = week.label.split(' ')[0];
                     
-                    document.getElementById('yearFilter').value = year || '';
-                    document.getElementById('monthFilter').value = month || '';
+                    setYearMonth(year, month);
                     
                     // Temporarily set the value BEFORE filterWeeks so it gets preserved
                     weekSelect.value = targetWeek;
